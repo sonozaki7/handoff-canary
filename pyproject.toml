@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handoff-canary"
+version = "0.1.0"
+description = "A known-answer check for working-memory (KV cache) handoffs between language models"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "So Nozaki" }]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "transformers>=4.45", "numpy", "safetensors"]
+
+[project.optional-dependencies]
+experiments = ["scipy", "matplotlib", "accelerate"]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/sonozaki7/handoff-canary"
+
+[tool.setuptools]
+packages = ["handoff_canary"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

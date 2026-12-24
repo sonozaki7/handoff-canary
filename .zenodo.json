@@ -1,0 +1,8 @@
+{
+  "title": "handoff-canary: a known-answer check for working-memory (KV cache) handoffs between language models",
+  "upload_type": "software",
+  "description": "Code, raw per-answer records and technical report for a simple check that lets a language model test another model's handed-over working memory (KV cache) before trusting it. The sender plants a few records whose content the receiver already knows (canaries); the receiver asks about them, in the same form as its real questions, and falls back to text when the answers are wrong.",
+  "creators": [{"name": "Nozaki, So", "affiliation": "Qolso"}],
+  "license": "MIT",
+  "keywords": ["large language models", "KV cache", "multi-agent systems", "latent communication", "reliability"]
+}

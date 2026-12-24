@@ -1,0 +1,12 @@
+\begin{tabular}{rrrrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{clean handoff} & \multicolumn{4}{c}{failed handoff: trusted} & \multicolumn{3}{c}{time} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(lr){10-12}
+records & tokens & \shortstack{real\\right} & \shortstack{probes\\passed} & trusted & \shortstack{wrong\\session} & \shortstack{naive\\4-bit} & \shortstack{first token\\lost} & \shortstack{last 10\%\\lost} & \shortstack{read\\(ms)} & \shortstack{check\\(ms)} & \shortstack{check /\\read} \\
+\midrule
+12 & 254 & 93 & 96 & 92 & 0 & 0 & 0 & 0 & 329 & 419 & 1.28 \\
+48 & 784 & 93 & 91 & 83 & 0 & 0 & 0 & 0 & 1110 & 499 & 0.45 \\
+96 & 1489 & 75 & 83 & 42 & 0 & 0 & 0 & 0 & 2246 & 590 & 0.26 \\
+192 & 2897 & 60 & 69 & 8 & 0 & 0 & 0 & 0 & 4804 & 710 & 0.15 \\
+\bottomrule
+\end{tabular}

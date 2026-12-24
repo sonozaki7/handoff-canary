@@ -1,0 +1,33 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+cache condition & real right & probes passed & fill-in & cosine & conf. & trusted & checked \\
+\midrule
+clean relay & 96 (95-98) & 97 (96-98) & 100 & 1.0000 & 0.95 & 100 & 96 \\
+cache of another session & 10 (8-12) & 8 (6-10) & 12 & n/a & 0.79 & 0 & 96 \\
+no cache arrives & 0 (0-0) & 0 (0-0) & 0 & n/a & 0.15 & 0 & 96 \\
+4-bit, per-channel keys (KIVI-style) & 96 (94-97) & 96 (95-97) & 100 & 0.9949 & 0.95 & 98 & 96 \\
+3-bit, per-channel keys (KIVI-style) & 92 (90-94) & 95 (94-96) & 99 & 0.9776 & 0.95 & 97 & 92 \\
+2-bit, per-channel keys (KIVI-style) & 31 (27-35) & 39 (36-43) & 59 & 0.8995 & 0.75 & 0 & 96 \\
+6-bit, one scale per token & 86 (84-89) & 82 (80-84) & 98 & 0.9990 & 0.91 & 45 & 94 \\
+4-bit, one scale per token & 14 (10-20) & 4 (2-7) & 76 & 0.9821 & 0.60 & 0 & 96 \\
+6-bit, one scale per head & 88 (85-90) & 92 (90-94) & 100 & 0.9978 & 0.93 & 82 & 91 \\
+4-bit, one scale per head & 0 (0-0) & 0 (0-0) & 91 & 0.9618 & 0.45 & 0 & 96 \\
+noise, 0.01 x std & 96 (95-98) & 97 (96-98) & 100 & 0.9999 & 0.95 & 100 & 96 \\
+noise, 0.02 x std & 86 (81-89) & 84 (81-88) & 100 & 0.9998 & 0.93 & 68 & 96 \\
+noise, 0.03 x std & 11 (8-14) & 9 (6-12) & 68 & 0.9995 & 0.59 & 0 & 96 \\
+top 1 layer missing & 77 (74-79) & 73 (71-74) & 100 & n/a & 0.89 & 5 & 96 \\
+top 3 layers missing & 77 (74-80) & 73 (72-75) & 43 & n/a & 0.87 & 5 & 96 \\
+top 7 layers missing & 2 (1-3) & 2 (1-3) & 1 & n/a & 0.72 & 0 & 96 \\
+bottom 1 layer missing & 96 (95-98) & 97 (96-98) & 100 & n/a & 0.95 & 100 & 96 \\
+bottom 3 layers missing & 96 (95-98) & 97 (96-98) & 100 & n/a & 0.96 & 100 & 96 \\
+bottom 7 layers missing & 53 (50-57) & 57 (54-60) & 64 & n/a & 0.85 & 7 & 95 \\
+last 10\% of tokens lost & 90 (88-92) & 65 (64-66) & 73 & n/a & 0.94 & 0 & 96 \\
+last 30\% of tokens lost & 68 (66-72) & 65 (63-66) & 73 & n/a & 0.82 & 0 & 96 \\
+last 50\% of tokens lost & 46 (44-50) & 30 (29-32) & 43 & n/a & 0.72 & 0 & 96 \\
+first token lost & 0 (0-0) & 0 (0-0) & 76 & n/a & 0.52 & 0 & 96 \\
+first 10\% of tokens lost & 0 (0-0) & 0 (0-0) & 70 & n/a & 0.44 & 0 & 96 \\
+2\% of tokens lost at random & 89 (86-92) & 90 (86-93) & 95 & n/a & 0.94 & 80 & 92 \\
+10\% of tokens lost at random & 66 (60-72) & 65 (60-71) & 74 & n/a & 0.89 & 23 & 90 \\
+30\% of tokens lost at random & 30 (25-34) & 29 (24-34) & 46 & n/a & 0.80 & 0 & 96 \\
+\bottomrule
+\end{tabular}

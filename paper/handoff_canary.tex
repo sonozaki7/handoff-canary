@@ -1,0 +1,567 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=teal!60!black]{hyperref}
+\hypersetup{pdftitle={Handoff Canaries: A Known-Answer Check for Working-Memory Handoffs Between Language Models},
+            pdfauthor={So Nozaki}, pdfkeywords={large language models, KV cache, multi-agent systems, reliability}}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\input{numbers.tex}
+% shrink a table to the text width when it is wider, never enlarge it
+\newcommand{\fitwidth}[1]{\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{#1}}
+
+\title{\textbf{Handoff Canaries}\\[2pt]\large A Known-Answer Check for Working-Memory Handoffs Between Language Models}
+\author{So Nozaki\\\small Independent researcher, Qolso\\\small\url{https://github.com/sonozaki7/handoff-canary}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Language-model agents can hand work to each other by passing the key--value (KV) cache, the working memory a
+model builds while it reads, so that the receiver does not have to read the text again. When such a handoff goes
+wrong, nothing looks wrong: the receiver still writes a fluent answer. This report studies a simple check that the
+receiver can run on every handoff. The sender plants a few records whose content the receiver already knows
+(\emph{canaries}) among the private content it reads. Before the receiver trusts the cache, it asks about the canaries
+in the same form as its real questions; if the answers are wrong, it asks for the text instead. The check needs no
+training, no reference copy of the cache, and no change to the model or to the transport.
+
+We test it on \nMessages{} messages under \nConds{} cache conditions (wrong session, quantization, noise, missing
+layers, lost tokens) with Qwen2.5-1.5B-Instruct, and more briefly on three other models, two other receivers,
+prose notes and longer notes. (1)~The share of canary probes passed tracks the share of real questions answered
+correctly across conditions (Pearson $r=\nTrackChatR$, mean gap \nTrackChatGap{} points). (2)~Used as a gate with a
+text fallback, the check cuts answers that are wrong \emph{and} trusted from \nBlindSilent\% to \nCanarySilent\% of all
+answers on failed handoffs, and still trusts \nCleanTrusted\% of clean ones. (3)~When the cache of another session
+arrives, the receiver returns the other session's value in \nMisOther\% of code look-ups, almost as confidently;
+the canaries let \nCanaryMisrouteTrusted\% of those handoffs through. (4)~The form of the probe matters: short fill-in
+probes pass at \nQHeadCloze\% on a cache that answers \nQHeadAcc\% of real questions, and numeric similarity to the
+original cache says little (cosine \nNoiseCos{} at \nNoiseAcc\% accuracy). (5)~The check is only as sharp as the
+receiver is reliable: in \nOthersN{} other settings, where the receiver answers \nOthersCleanLo--\nOthersCleanHi\% of
+real questions on a clean handoff, wrong and trusted answers fall from \nOthersBlindLo--\nOthersBlindHi\% to
+\nOthersSilentLo--\nOthersSilentHi\%. (6)~The check costs nine short questions. That is more than re-reading for
+short notes and \nScaleBigRatio{} of it at \nScaleBigTok{} tokens, a length at which our small model is itself no longer
+reliable, so we do not show a setting where the check is both cheap and useful. The experiments are small: models up to
+1.7 billion parameters, synthetic look-up questions, one laptop. Code, data and every per-answer record are public.
+\end{abstract}
+
+\section{Introduction}
+
+When one language-model agent passes work to another, the usual medium is text. A second medium is being explored:
+the sender passes its \emph{KV cache}, the per-layer keys and values that the model computed while reading. A receiver
+that loads this cache can continue as if it had read the text itself, without paying for the reading. Cache sharing
+has been proposed for communication between agents \cite{c2c,kvcomm,latentmas,interlat}, for serving several models
+at once \cite{droidspeak}, and for moving context between machines \cite{cachegen}; draft protocols for it now exist
+\cite{avp,dasdraft}.
+
+Text has one property that a cache lacks: when text is damaged, somebody can see it. A cache is a block of numbers.
+If the wrong block arrives, or it was compressed too hard, or a layer is missing, the receiver still produces a
+fluent answer. Recent studies document this from several sides. Numerical closeness to the right cache does not
+imply that a reader can use it \cite{deng}. Receivers follow a swapped-in cache from another example most of the time
+\cite{cheng}. Compressing a shared cache can leave the final accuracy looking acceptable while the receiving agent's
+role quietly degrades \cite{sathu}, and meeting a representation tolerance does not ensure unchanged predictions
+\cite{pazooki}. Work on integrity protects the bytes in transit with an authenticated manifest \cite{brito} or a
+numeric watermark \cite{kvmark}; such checks operate, in the words of \cite{kvmark}, ``at the tensor layer rather
+than the semantic layer''.
+
+What is missing is a way for the receiver to answer one practical question for each handoff: \emph{can I, this model,
+use this cache as it arrived?} A hash cannot answer it: the bytes may be exactly what the sender sent and still be
+useless to this receiver. A similarity score cannot answer it either, and needs the original for comparison.
+
+Other fields answer such questions with a known-answer test. Radio links send pilot symbols that the receiver knows
+in advance \cite{cavers}; cryptographic modules run known-answer self-tests before use; the end-to-end argument
+\cite{e2e} says that a check of this kind belongs at the endpoint that uses the data. Planted ``canary'' strings are
+used to measure memorization in trained models \cite{carlini}, and a recent open-source tool hides canary tokens in
+an agent's own context to notice truncation \cite{picanary}. This report applies the same idea to the handoff of a
+KV cache between models, and measures how well it works.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item \textbf{A check.} A per-message, in-band, known-answer check for KV-cache handoffs (Section~\ref{sec:check}), with
+a small open-source implementation.
+\item \textbf{A measurement.} \nMessages{} fresh messages $\times$ \nConds{} cache conditions on real open models, with
+per-answer records for every condition, comparing the check with the receiver's own confidence and with numeric
+similarity (Section~\ref{sec:results}).
+\item \textbf{Four practical lessons.} A misrouted cache yields confident answers taken from another session; probes
+must have the form of the real use, since cheaper probes pass on caches that cannot answer questions; the same check
+exposes a receiver that cannot read a cache whose bytes are intact, for example a fine-tuned sibling of the sender;
+and the check protects less where the receiver is unreliable even on clean handoffs.
+\end{itemize}
+
+The scope is deliberately narrow. The models are small, the task is synthetic look-up, and the sender and receiver
+share one architecture. The check is a reliability tool for honest but faulty channels, not a defence against a
+sender who wants to deceive. Section~\ref{sec:limits} lists the limits in full.
+
+\section{The check}\label{sec:check}
+
+\paragraph{Setting.} A sender $S$ reads a prefix $x$ (instructions and private notes) and produces the cache
+$C=S(x)$: for every layer, the keys and values of every token. Something delivers a cache $C'$ to a receiver $R$,
+which continues from $C'$ with a question $q$ and writes an answer. $C'$ may equal $C$; it may be a compressed or
+partial version; it may belong to another prefix. $R$ may be the same model as $S$ or not. The receiver never sees
+$x$ as text unless it asks for it.
+
+\paragraph{Canaries.} A canary is a record with the same form as the real records in the notes, whose content the
+receiver knows in advance. The values are drawn fresh for every handoff and are known to both sides, for example
+derived from the handoff identifier with a shared seed. The sender plants a few canaries among the real content
+before it reads: one at the start, one in the middle and one at the end.
+
+\paragraph{Probes.} For each canary and for each kind of question the receiver is about to ask, the receiver builds
+one probe: a question written with exactly the template of a real question, whose correct answer it knows. All probes
+are scored in one batched forward pass from $C'$. A probe passes when every token of the known answer is the
+receiver's top choice, which is the same as an exact match under greedy decoding.
+
+\paragraph{Decision and fallback.} The receiver trusts the cache when at least $k$ of the $n$ probes pass. $k$ is
+chosen from clean handoffs only, as the strictest value that still lets 95\% of them through; no example of a failure
+is used. If the check fails, the receiver asks for the text and reads it.
+
+\paragraph{What the check is and is not.}
+It is \emph{end-to-end}: it tests the last step, the receiver reading the delivered cache, and therefore covers
+everything before it, including causes nobody listed in advance. It is \emph{per message}. It needs \emph{no
+reference}: the receiver never compares the cache with an original. It \emph{binds the session}: because canary
+values are fresh for each handoff, the cache of another session carries the wrong values. This property depends on
+freshness; fixed canary values would not detect a misrouted cache. It is \emph{not} a security mechanism. A sender
+who wants to deceive can make the canaries read correctly and lie elsewhere, and a canary says nothing about
+content that was wrong before the sender read it. It complements byte-level integrity checks \cite{brito,kvmark}
+and compatibility manifests \cite{dasdraft}; it does not replace them. Its cost is $n$ short questions and grows
+only slowly with the length of the notes (Section~\ref{sec:cost}).
+
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Models and engine.} The main model is Qwen2.5-1.5B-Instruct \cite{qwen}. Shorter runs use Qwen3-1.7B
+\cite{qwen3} (a newer generation with normalized queries and keys and four times as many key--value heads),
+SmolLM2-1.7B-Instruct \cite{smollm} (a different family), Qwen2.5-0.5B-Instruct, and as receivers
+Qwen2.5-Coder-1.5B-Instruct and a copy of the main model with weights rounded to 4 bits. All run in half precision on one Apple M2 laptop with 24\,GB of memory. To edit caches freely we use a small
+explicit forward pass over the models' own weights that exposes the cache as plain tensors. It reproduces the
+framework's own forward pass: on a test prompt the top choice agrees at 100\% of positions (99.6\% for Qwen3-1.7B)
+and logits differ by at most 0.35 in half precision; on small random models in single precision the difference is
+below $10^{-4}$ (unit tests in the repository).
+
+\paragraph{Messages.} Each message is a set of private notes: twelve records of the form
+``\texttt{- Varnix: access code K4P7, status amber.}''. Names are invented, codes are four random characters and
+statuses are one of four words, all drawn fresh for every message, so no answer can come from the model's memory.
+Three canaries with reserved names and the same form are planted at the start, middle and end. With the
+instructions, the prefix is \nPrefix{} tokens. The receiver gets the cache and then six real questions of three
+kinds: the code of a unit, the status of a unit, and the unit that has a given code. The canary check asks the same
+three kinds of question about the three canaries, nine probes in total. For comparison we also run six cheaper
+\emph{fill-in} probes (``\texttt{Check: Zantor has access code}'' followed by the code), which are about a quarter
+as long.
+
+\paragraph{Cache conditions.} Besides the clean relay there are \nFailConds{} failure conditions:
+the cache of another session with the same form of notes; no cache at all; quantization to 2--6 bits with a
+careful scheme in the style of KIVI \cite{kivi} (one range per channel for keys, one per token for values) and with
+two naive schemes (one scale per token, one scale per head); Gaussian noise at 1--3\% of each tensor's standard
+deviation; the top or bottom 1, 3 or 7 of the 28 layers missing; the last 10--50\% of tokens lost; the first token
+or the first 10\% lost; and 2--30\% of tokens lost at random.
+
+\paragraph{Signals compared.}
+\begin{itemize}
+\item \emph{Canaries, question probes} (this work): trust when at least $k$ of 9 probes pass.
+\item \emph{Canaries, fill-in probes}: trust when at least $k'$ of 6 pass.
+\item \emph{Receiver's confidence}: the probability the receiver gives to the first token of its own answer to a
+real question, used either answer by answer or averaged over the six answers of a handoff.
+\item \emph{Numeric similarity}: mean cosine similarity between the delivered and the original cache, with the
+``reject below 0.5'' rule from a draft protocol \cite{avp}. We compute it for the \nFidConds{} conditions that change the
+values of the cache and keep its shape (quantization and noise). For the other conditions (wrong session, missing
+layers, lost tokens) we count the handoff as rejected. This convention favours the baseline: where layers or tokens
+are missing, the values that did arrive are identical to the original.
+\end{itemize}
+All thresholds are set on the clean handoffs of a calibration split (the first \nCal{} messages) so that the same
+share of clean handoffs passes each rule. Everything below that depends on a threshold is reported on the remaining
+\nTest{} messages. Intervals are 95\% bootstrap intervals over messages.
+
+\paragraph{Measures.} A real answer is correct when it matches exactly. For a rule we report the share of handoffs it
+trusts; the share of all answers that are wrong \emph{and} come from a trusted handoff (errors that get through
+silently); and the accuracy when untrusted handoffs fall back to text, where the fallback answer is what the
+receiver gives when it reads the text itself. In the main run the receiver is the sender itself: reading the text
+rebuilds the clean cache, so the answers of the clean relay serve as the fallback answers. For other receivers the
+reading of the text is run separately. We also report AUROC, the probability that a signal ranks a correct
+answer above a wrong one.
+
+\section{Results}\label{sec:results}
+
+\subsection{The canary pass rate tracks what the receiver can do}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.47\textwidth]{figs/fig_track.pdf}\hfill
+\includegraphics[width=0.5\textwidth]{figs/fig_misroute.pdf}
+\caption{\textbf{Left:} one point per cache condition. Question probes (filled) lie near the diagonal: the share of
+canary probes passed is close to the share of real questions answered correctly. Fill-in probes (triangles) pass on
+several caches that cannot answer questions. \textbf{Right:} when the cache of another session arrives, the receiver
+answers code look-ups with the other session's code, and is almost as confident as with the correct cache; the
+canaries fail.}
+\label{fig:track}
+\end{figure}
+
+Table~\ref{tab:conditions} lists every condition. Across the \nConds{} conditions the share of question probes passed
+and the share of real questions answered correctly have a Pearson correlation of \nTrackChatR{} and differ by
+\nTrackChatGap{} points on average (Figure~\ref{fig:track}, left). The agreement holds for conditions that fail for
+quite different reasons: a wrong session (\nMisAcc\% real, \nMisChat\% canary), strong noise (\nNoiseAcc\%,
+\nNoiseChat\%), a naive 4-bit quantizer (\nQHeadAcc\%, \nQHeadChat\%), the loss of only the first token
+(\nFirstTokAcc\%, \nFirstTokChat\%), and conditions that hurt only partly, such as 2-bit quantization
+(\nKiviTwoAcc\%, \nKiviTwoChat\%). The few right answers with a wrong session are status look-ups, where one word in
+four matches by chance.
+
+The check also separates kinds of question. With the top layer missing, code look-ups survive
+(\nTopOneCodeAcc\%) while status look-ups do not (\nTopOneStatusAcc\%); the canary probes of the two kinds show the
+same split (\nTopOneCodeChat\% and \nTopOneStatusChat\%). Table~\ref{tab:kinds} generalizes this: across conditions,
+probes of a kind sit closest to real questions of the same kind.
+
+\begin{table}[t]
+\centering\footnotesize
+\input{tab_conditions.tex}
+\caption{Main run, Qwen2.5-1.5B-Instruct, \nMessages{} messages. Percentages; 95\% intervals in brackets. \emph{real right}:
+real questions answered correctly from the cache. \emph{probes passed}: canary question probes passed.
+\emph{fill-in}: canary fill-in probes passed. \emph{cosine}: similarity to the original cache where one exists.
+\emph{conf.}: mean first-token confidence of the real answers. \emph{trusted}: handoffs that pass the check (at least
+\nK{} of 9 probes), test split. \emph{checked}: real questions answered correctly when untrusted handoffs fall back
+to text, test split.}
+\label{tab:conditions}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\input{tab_kinds.tex}
+\caption{Mean absolute gap, in percentage points over the \nConds{} conditions, between the pass rate of canary
+probes of one kind (rows) and the accuracy of real questions of one kind (columns). Smaller is better. In every
+column the matching kind is the closest.}
+\label{tab:kinds}
+\end{table}
+
+\subsection{As a gate: fewer silent errors, clean handoffs kept}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/fig_rules.pdf}
+\caption{Answers that are wrong and nevertheless trusted, as a share of all answers on the \nFailConds{} failure
+conditions (test split, 95\% intervals). All rules trust the same share of clean calibration handoffs.}
+\label{fig:rules}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_rules.tex}}
+\caption{The checks compared on the test split (\nTest{} messages). \emph{clean trusted}: share of clean handoffs
+trusted. The other columns pool the \nFailConds{} failure conditions: share of handoffs trusted; share of all
+answers that are wrong and trusted; accuracy when untrusted handoffs fall back to text. AUROC: how well the signal ranks correct above wrong answers, over all conditions and for the clean
+relay against the wrong-session cache only. The pooled numbers depend on our choice of conditions; Table~\ref{tab:conditions}
+gives each condition separately.}
+\label{tab:rules}
+\end{table}
+
+The calibration split sets the rule at ``at least \nK{} of 9 probes''. On the test split it trusts \nCleanTrusted\%
+of clean handoffs. Pooled over the \nFailConds{} failure conditions, \nBlindSilent\% of all answers are wrong if every
+handoff is trusted. With the canary gate, \nCanarySilent\% are wrong and trusted, and accuracy with the text fallback
+is \nCanaryEtoE\% against \nBlindAcc\% without a check (reading the text every time gives \nTextAcc\%). The gate
+trusts \nCanaryTrusted\% of the failed handoffs; these are mostly mild conditions in which the cache is still good
+(Table~\ref{tab:conditions}).
+
+Table~\ref{tab:rules} and Figure~\ref{fig:rules} compare the rules at the same share of clean handoffs trusted.
+The cosine rule lets \nCosSilent\% through, and that figure flatters it. On the \nFidConds{} conditions where the
+similarity is defined it never falls below 0.5 (the lowest value for any message is \nMinFid), so the rule trusts
+every one of those handoffs and stops none of their errors: \nCosFidSilent\% of answers there are wrong and trusted,
+against \nCanaryFidSilent\% with the canaries. The receiver's confidence, used answer by answer, lets
+\nConfASilent\% through. Averaging the confidence over the six answers of a handoff is a strong baseline
+(\nConfHSilent\%). Ranked without a threshold it is close to the canary count (AUROC \nAucConfH{} against
+\nAucCanary), so we also compared the two at equal strictness, with an advantage for the confidence rule: its
+threshold is chosen afterwards on the test split, as the strictest value that still trusts as many clean test
+handoffs as the canary rule does. At the pass mark of \nK{} it then lets \nConfMatchedSilent\% through, against
+\nCanarySilent\%; at a pass mark of nine, where both rules trust \nKNineClean\% of clean handoffs,
+\nConfMatchedNineSilent\% against \nKNineSilent\%. The confidence rule also needs several real answers before it
+can judge, and a numeric threshold fitted to the model and the task. Canary fill-in probes let \nClozeSilent\% through,
+for the reason given in Section~\ref{sec:form}.
+
+The pass mark trades false alarms against misses. Requiring all nine probes trusts \nKNineClean\% of clean handoffs
+and lets \nKNineSilent\% of answers through wrongly; requiring seven trusts \nKSevenClean\% and lets \nKSevenSilent\%
+through.
+
+The gate is conservative in one visible way. When the last 10\% of tokens are lost, most real answers are still
+right, but the canary at the end is gone and the check sends every such handoff back to text. We regard this as the
+intended behaviour for a cache that arrived incomplete.
+
+\subsection{A cache from another session}
+
+Mixing up two sessions is the failure with the highest stakes, since it returns one user's data to another. In our
+setting the two sessions have notes of the same form with different values. Given the other session's cache, the
+receiver answers \nMisAccCode\% of code look-ups correctly and returns the \emph{other session's} code in
+\nMisOther\% of them. Its confidence in these answers is \nMisConfCode{}, against \nCleanConfCode{} with the correct
+cache (Figure~\ref{fig:track}, right). For code look-ups the confidence does not tell the two sessions apart: as a
+detector of wrong answers it reaches an AUROC of \nAucMisCodeConf, where 0.5 is chance. Answer by
+answer, the confidence rule trusts \nConfAMisrouteTrusted\% of answers from misrouted handoffs. Averaged over a
+handoff it does better (\nConfHMisrouteTrusted\% of such handoffs trusted), because questions that ask for a unit by
+its code find no such code in the other session's notes and come back hesitant. The canary check trusts
+\nCanaryMisrouteTrusted\% of them: the other session's cache carries canaries with the same names and different
+values.
+
+\subsection{The probe must have the form of the real use}\label{sec:form}
+
+The fill-in probes read the same canaries with a quarter of the tokens. They are a worse check, not a cheaper
+equivalent. Over the conditions their pass rate differs from real accuracy by \nTrackClozeGap{} points on average,
+and it overestimates by up to \nTrackClozeOver{} points (question probes: \nTrackChatGap{} and \nTrackChatOver).
+With the naive 4-bit quantizer, fill-in probes pass at \nQHeadCloze\% while \nQHeadAcc\% of real questions are
+answered. With only the first token lost, they pass at \nFirstTokCloze\% against \nFirstTokAcc\%. In these
+conditions the information is still in the cache and a continuation in the style of the notes can read it, but the
+receiver can no longer use it to answer a question. A check therefore has to exercise the receiver in the same way
+as the real task. This is the same distinction as between fidelity and consumability \cite{deng}, observed here
+between two functional probes.
+
+\subsection{Numeric similarity is a poor gate}
+
+Our data agree with \cite{deng}: similarity to the original cache and usability come apart. Noise at 3\% of the
+standard deviation leaves a cosine similarity of \nNoiseCos{} and \nNoiseAcc\% accuracy. The naive 4-bit
+quantizers reach cosine \nQHeadCos{} and \nQTokCos{} with \nQHeadAcc\% and \nQTokAcc\% accuracy, while the careful
+4-bit scheme reaches \nKiviFourCos{} with \nKiviFourAcc\%. No threshold on cosine separates these cases. On the
+conditions where a cosine exists, its AUROC for answer correctness is \nAucFidCos, against \nAucFidCanary{} for the
+canary count.
+
+\subsection{Where the canaries sit}
+
+\begin{table}[t]
+\centering\footnotesize
+\input{tab_positions.tex}
+\caption{Share of question probes passed (\%), by position of the canary in the notes, for the clean relay and the
+conditions that lose tokens.}
+\label{tab:positions}
+\end{table}
+
+Table~\ref{tab:positions} shows why canaries are placed at both ends. When the last 10--30\% of tokens are lost, the
+canary at the end fails while the other two are read about as well as in a clean handoff; when half of the tokens
+are lost the canary in the middle fails too. A cache that lost its first token fails all three, because every later
+position depended on it. Random loss lowers all three. A single canary would therefore miss damage far away from it.
+
+\subsection{Other receivers, other models, prose notes}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_receivers.tex}}
+\caption{Another receiver reads the cache of Qwen2.5-1.5B-Instruct. Percentages; 95\% intervals in brackets; $n$ is the
+number of messages. The pass mark is set on the first third of the messages, on handoffs where the receiver reads the
+text itself. \emph{trusted}: clean relays that pass the check. \emph{checked}: real questions right when untrusted
+handoffs fall back to the receiver reading the text. Both are for the remaining two thirds of the messages.}
+\label{tab:receivers}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_models.tex}}
+\caption{Other models and prose notes, same model on both sides, twelve conditions (the clean relay and eleven
+failures). The first row is the main run restricted to these conditions. Percentages; 95\% intervals in brackets; $n$ is the number of messages. The pass mark is set on the clean
+handoffs of the first third of the messages; the columns from \emph{clean trusted} on are for the remaining two
+thirds. \emph{gap}: mean absolute difference, over the conditions, between the share of probes passed and the share
+of real questions right, in points.}
+\label{tab:models}
+\end{table}
+
+The shorter runs use fewer messages. A pass mark belongs to a receiver, so each run sets its own, by the rule of the
+main run, on the first third of its messages; everything that depends on it is reported for the other two thirds.
+The results on the conditions one by one are in the repository.
+
+\textbf{A different receiver} (Table~\ref{tab:receivers}). The cache of Qwen2.5-1.5B-Instruct is not usable by its
+fine-tuned sibling Qwen2.5-Coder-1.5B-Instruct: the sibling answers \nCoderClean\% of real questions from the cache
+and \nCoderDirect\% when it reads the text itself. Nothing is wrong with the bytes, so a checksum or a signature
+would accept this handoff. The canary probes pass at \nCoderCleanChat\% and the check trusts \nCoderCleanTrusted\% of
+these handoffs. A copy of the sender whose weights were rounded to 4 bits is a different case: it reads the
+full-precision cache as well as it reads the text (\nWFourClean\% and \nWFourDirect\% of real questions right), and
+the check trusts \nWFourCleanTrusted\% of these handoffs. We also tried the base model from which the sender was
+fine-tuned. It is not trained for the chat format and answers \nBaseDirect\% of the questions even when it reads the
+text itself (\nBaseN{} messages, then stopped), so it says nothing about handoffs and is left out of the table.
+
+\textbf{Other models and prose notes} (Table~\ref{tab:models}). The first row repeats the main run on the same
+eleven failures. The check helps in every setting, and it helps less where the receiver is itself less reliable.
+
+Qwen3-1.7B, a newer generation with a different attention design, answers \nQThreeClean\% of real questions from a
+clean cache, and the check cuts answers that are wrong and trusted from \nQThreeBlindSilent\% to \nQThreeSilent\%.
+Its canary probes are easier for it than its real questions (\nQThreeCleanChat\% passed on a clean handoff), so here
+the pass rate overestimates what the receiver can do.
+
+With the notes of the main model written as running sentences in four alternating wordings (same records, same
+questions), the clean relay answers only \nProseClean\% of real questions and passes \nProseCleanChat\% of the
+probes. The strictest pass mark that still lets 95\% of clean handoffs through is then \nProseK{} of 9, and wrong
+and trusted answers fall from \nProseBlindSilent\% to \nProseSilent\%.
+
+Qwen2.5-0.5B-Instruct and SmolLM2-1.7B-Instruct (a different family) are weak at the task itself: they answer
+\nHalfClean\% and \nSmolClean\% of real questions from a clean cache, and the errors of SmolLM2 are wrong values, not
+slips of format. Their pass marks are \nHalfK{} and \nSmolK{} of 9, and \nHalfSilent\% and \nSmolSilent\% of answers
+stay wrong and trusted (\nHalfBlindSilent\% and \nSmolBlindSilent\% without a check). The pass mark of the main model
+would trust only \nHalfCleanTrustedCarried\% and \nSmolCleanTrustedCarried\% of their clean handoffs. A known-answer
+check cannot be sharper than the receiver is reliable on healthy handoffs.
+
+One difference between the models is worth noting. Noise at 3\% of the standard deviation, which ruins handoffs for
+the main model (\nNoiseAcc\% of real questions right), leaves Qwen3-1.7B and SmolLM2 almost untouched (\nQThreeNoiseAcc\%
+and \nSmolNoiseAcc\%, against \nQThreeClean\% and \nSmolClean\% on a clean handoff). Tolerance to damage differs between
+models, which is one more reason to test the receiver and not the channel.
+
+\subsection{Cost, and longer notes}\label{sec:cost}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_scaling.tex}}
+\caption{Longer notes, Qwen2.5-1.5B-Instruct, \nScaleN{} messages per length, with the pass mark of the main run
+(\nK{} of 9). Percentages, except the times, which are medians with no other model running on the laptop.
+\emph{check / read}: time
+of the nine question probes divided by the time for the receiver to read the notes itself.}
+\label{tab:scaling}
+\end{table}
+
+The check is nine short questions, \nChatTokens{} tokens in total, scored in one batch. For the short notes of the
+main run (\nPrefix{} tokens) that is more work than reading the notes again, so for short messages the check does
+not pay: sending the text is simpler. The cost of the check grows only slowly with the notes, since each probe still
+attends to the whole cache, while the cost of reading grows in proportion. Table~\ref{tab:scaling} measures both on
+longer notes. At \nScaleBigTok{} tokens the check takes \nScaleBigRatio{} of the time of reading the notes, and it
+keeps rejecting the four failures at every length.
+
+The longer notes are also harder for this small model itself, partly because they draw on 256 invented names that
+resemble each other. From a clean cache it answers \nScaleAccList{} of real questions at the four lengths, and the
+canary probes fall with it (\nScaleChatList). With the pass mark set on the short notes, the check then trusts only
+\nScaleTrustedList{} of clean handoffs. The probes report something true, that this receiver no longer reads such
+notes reliably, but a fallback to text cannot help there, because the same model reads the text no better. Our
+experiments therefore contain no setting in which the check is both cheap and useful: where it is cheap, this model
+is too weak. Showing that needs a model that stays reliable on long contexts, with a pass mark set at the length at
+which it will be used.
+
+Fewer probes cost less and see less. With three probes (one per canary, one per kind) the share of answers that
+are wrong and trusted is \nThreeSilentLo--\nThreeSilentHi\%, depending on which kind of question goes with which
+canary (all six pairings), against \nCanarySilent\% with nine.
+
+The canaries themselves add three records to the notes (\nPrefix{} tokens instead of \nPNoCanary). A cache of this
+prefix takes \nCacheMB{}\,MB at 16 bits against \nTextBytes{} bytes of text, so handing over a cache saves
+computation, never bandwidth.
+
+\subsection{Do canaries disturb the real work?}
+
+With canaries in the notes the clean relay answers \nWithCanary\% of real questions; with the same notes without
+canaries it answers \nWithoutCanary\%. The difference is \nCanaryCost{} points (95\% interval \nCanaryCostLo{} to
+\nCanaryCostHi). The interval includes zero: we see no clear cost, and we cannot rule out a cost of about two
+points.
+
+\section{Related work}
+
+\textbf{Cache handoff.} C2C \cite{c2c} fuses a sharer's cache into a receiver with a trained projector; KVComm
+\cite{kvcomm} shares selected layers; DroidSpeak \cite{droidspeak} reuses caches across fine-tuned models;
+LatentMAS \cite{latentmas} and Interlat \cite{interlat} let agents collaborate in latent space; CacheGen
+\cite{cachegen} and KIVI \cite{kivi} compress caches. Mix-Quant \cite{mixquant} reads with a quantized copy of a model
+and writes with the precise one; QKVShare \cite{qkvshare} hands quantized caches between agents on one device.
+
+\textbf{Auditing and benchmarks.} Cheng et al.\ \cite{cheng} replace the relayed cache with one from another example
+and find that receivers follow the donor's label most of the time; LatentCommBench \cite{latentcomm} includes swap,
+zero and noise controls. Deng et al.\ \cite{deng} separate fidelity from consumability and show inversions between
+them. Pazooki et al.\ \cite{pazooki} and Sathu and Khare \cite{sathu} measure drift and compression of shared caches,
+and Liang et al.\ \cite{kvreuse} show that cache reuse can distort a judging agent.
+A public benchmark with a similar name to ours measures silent failures of cache compression offline
+\cite{kvcanary}. These are offline evaluations. They establish that the problem is real; they do not give the
+receiver a test for the message in front of it.
+
+\textbf{Integrity.} Brito and Baquero \cite{brito} bind a cache to its sender, session and model with an
+authenticated manifest and fall back to text when authentication fails. KVMark \cite{kvmark} embeds a fragile
+numeric watermark. Yamamoto and Matsuura \cite{bitflip} show that bit flips in shared cache blocks cause silent,
+lasting damage and add a checksum. An Internet-Draft \cite{dasdraft} specifies a compatibility manifest and an admission gate, and
+notes that a hash ``proves only that bytes were not altered''. The AVP draft \cite{avp} recommends rejecting
+projections below a cosine similarity of 0.5. These mechanisms answer ``is this what the sender sent, and is the
+receiver declared compatible?''. The canary check answers ``can this receiver read it?''. The two fail differently:
+an authenticated cache can be unreadable (lossy compression before signing, an undeclared fine-tune), and a readable
+cache can come from the wrong sender.
+
+\textbf{Canaries and known-answer tests.} Pilot symbols \cite{cavers}, known-answer self-tests and the end-to-end
+argument \cite{e2e} are the classical forms of the idea. Canaries measure memorization in \cite{carlini}. The closest
+precedent we know is pi-canary \cite{picanary}, which injects random tokens into a single agent's context and asks
+the model to return them, to notice overflow, truncation or a broken template. We are not aware of earlier work that
+plants known content in a cache handed from one model to another and measures, across failure causes, how well
+probing it predicts the receiver's real accuracy; nor of the observation that the form of the probe decides
+whether such a check is valid.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Small models.} The largest model has 1.7 billion parameters. Larger models may tolerate damage
+differently.
+\item \textbf{One synthetic task.} Every real question is a look-up in short structured notes. We did not test
+reasoning, summarization or tool use. A probe for those would have to be designed and validated; our results on
+probe form suggest that this design matters.
+\item \textbf{Probes resemble the real questions.} The canary probes use the templates of the real questions. This
+is the method, and also the reason it tracks so well here. A receiver that does not know what kind of question
+comes next has less to go on.
+\item \textbf{Same architecture.} Sender and receiver share one architecture, so the cache can be loaded at all. We
+did not test learned translators between different architectures.
+\item \textbf{Simulated faults.} The conditions are simulated on one machine, and the low-precision receivers are
+simulated by rounding weights. We did not observe failures of a real serving system.
+\item \textbf{A choice of conditions.} Pooled numbers depend on which conditions we included; the per-condition
+table is the primary result.
+\item \textbf{Cost.} For short messages the check costs more than reading the text. It becomes cheap for long
+contexts, but there the small model we tested is no longer reliable, so we do not show a setting in which the check
+is both cheap and useful. Our longest notes are about three thousand tokens.
+\item \textbf{False alarms and misses.} The check sends some usable handoffs back to text and trusts some damaged
+ones (Table~\ref{tab:conditions}). With nine probes its estimate of a single handoff is coarse.
+\item \textbf{Not security.} A deceptive sender defeats the check, and the check says nothing about errors in the
+content itself.
+\item \textbf{Side effect of the canaries.} Records planted in the notes may change the answers to real questions.
+Our estimate of this effect is small and imprecise, and it comes from one model.
+\item \textbf{Single hop.} One sender, one receiver, one handoff.
+\end{itemize}
+
+\section{Conclusion}
+
+A receiver that is handed another model's working memory can test it before use by asking questions to which it
+already knows the answers. In our experiments this simple test followed the receiver's real accuracy across many
+different faults, stopped most silent errors at the cost of some unnecessary fallbacks, and caught the two cases
+that byte-level checks cannot see by design: a cache that is intact but unreadable for this receiver, and, when
+canary values are fresh, a readable cache from the wrong session. The check is only as good as its probes, which
+must look like the real use, and only as sharp as the receiver is reliable: where a small model reads even clean
+handoffs poorly, the pass mark has to be low and more errors get through. Whether the check pays in practice
+depends on models that stay reliable on contexts long enough to make re-reading expensive. Ours do not, and that
+experiment remains to be done.
+
+\section*{Reproducibility}
+Code, the raw per-answer records of every run, the analysis script that produces every number, table and figure in
+this report, and the report's source are at \url{https://github.com/sonozaki7/handoff-canary} (MIT licence). The
+runs use seed 2026, PyTorch \nTorch{} and Transformers \nTransformers{} on an Apple M2 with 24\,GB of memory; the
+models are public.
+
+\section*{Disclosure}
+Most of this work was done by an AI system. The author chose the topic, direct handoffs of internal state between AI
+agents, and set the goal. An AI agent (Claude, by Anthropic) chose the method, wrote the code, ran the experiments
+and wrote this report at the author's request; a second AI model reviewed the analysis code and the claims, and the
+errors it found were corrected. The results have not been reproduced by a person or reviewed by an expert in the
+field. Readers should weigh them accordingly and are encouraged to rerun them.
+
+\begin{thebibliography}{99}\small
+\bibitem{c2c} T. Fu, Z. Min, H. Zhang, J. Yan, G. Dai, W. Ouyang, Y. Wang. Cache-to-Cache: Direct Semantic Communication Between Large Language Models. ICLR 2026. arXiv:2510.03215.
+\bibitem{kvcomm} X. Shi, M. Chiesa, G. Q. Maguire Jr., D. Kosti\'c. KVComm: Enabling Efficient LLM Communication through Selective KV Sharing. ICLR 2026. arXiv:2510.03346.
+\bibitem{droidspeak} Y. Liu, Y. Huang, J. Yao, S. Feng, Z. Gu, K. Du, H. Li, Y. Cheng, J. Jiang, S. Lu, M. Musuvathi, E. Choukse. DroidSpeak: KV Cache Sharing for Cross-LLM Communication and Multi-LLM Serving. arXiv:2411.02820, 2024.
+\bibitem{latentmas} J. Zou, R. Qiu, G. Li, X. Yang, K. Tieu, P. Lu, K. Shen, H. Tong, Y. Choi, J. He, J. Zou, M. Wang, L. Yang. Latent Collaboration in Multi-Agent Systems. ICML 2026. arXiv:2511.20639.
+\bibitem{interlat} Z. Du, R. Wang, H. Bai, Z. Cao, X. Zhu, Y. Cheng, B. Zheng, W. Chen, H. Ying. Enabling Agents to Communicate Entirely in Latent Space. ACL 2026. arXiv:2511.09149.
+\bibitem{cachegen} Y. Liu, H. Li, Y. Cheng, S. Ray, Y. Huang, Q. Zhang, K. Du, J. Yao, S. Lu, G. Ananthanarayanan, M. Maire, H. Hoffmann, A. Holtzman, J. Jiang. CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving. SIGCOMM 2024. arXiv:2310.07240.
+\bibitem{kivi} Z. Liu, J. Yuan, H. Jin, S. Zhong, Z. Xu, V. Braverman, B. Chen, X. Hu. KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache. ICML 2024. arXiv:2402.02750.
+\bibitem{deng} A. Deng, S. Liu, Y. Zhu. Close Enough is Nowhere Near: Fidelity-Consumability Decoupling in KV Caches. arXiv:2610.22016, 2026.
+\bibitem{cheng} J. Cheng, S. Das, R. Ramnath. When Does Latent Communication Pay? A Causal Audit of Relayed KV Caches in Multi-Agent LLMs. arXiv:2608.04893, 2026.
+\bibitem{latentcomm} Y. Tao, Y. Wang, H. Liu, H. Xu. LatentCommBench: Benchmarking and Diagnosing Latent Communication in Multi-Agent LLM Systems. arXiv:2612.03355, 2026.
+\bibitem{brito} L. Brito, C. Baquero. When Latent Agents Lie: KV-Cache Integrity in Multi-Agent LLM Collaboration. arXiv:2606.28958, 2026.
+\bibitem{kvmark} M. Beheshti, R. Xu. KVMark: Fragile Watermarking for KV-Cache Integrity in Latent Multi-Agent Systems. arXiv:2611.20454, 2026.
+\bibitem{pazooki} H. Pazooki, V. Nadathur, L. Yan, S. Alake, M. Z. Asad, E. Yu, R. Aggarwal, F. Ishmam. KV Cache Drift Across Handoffs in Long-Horizon Agents. Third Workshop on Long-Context Foundation Models, NeurIPS 2026.
+\bibitem{sathu} P. Sathu, R. Khare. Breaking the Role: At What Point Does Compressing a Shared KV Cache Degrade Agent Capabilities? Workshop on Resource-Aware Agentic AI, NeurIPS 2026.
+\bibitem{avp} VectorArc Team. AVP specification (draft). \url{https://github.com/VectorArc/avp-spec}, accessed December 2026.
+\bibitem{dasdraft} S. K. Das. Compatibility Manifest and Admission Gate for Cross-Model KV Cache and Latent State Transfer. Internet-Draft draft-das-inference-state-transfer-manifest-00, December 2026. Work in progress.
+\bibitem{picanary} sebaxzero. pi-canary. \url{https://github.com/sebaxzero/pi-canary}, accessed December 2026.
+\bibitem{kvcanary} pjdurden. kv-canary. \url{https://github.com/pjdurden/kv-canary}, accessed December 2026.
+\bibitem{mixquant} H. Lu, Z. Chen, G. Fang, X. Ma, X. Wang. Mix-Quant: Quantized Prefilling, Precise Decoding for Agentic LLMs. arXiv:2605.20315, 2026.
+\bibitem{qkvshare} P. Honavar, T. GVSL. QKVShare: Quantized KV-Cache Handoff for Multi-Agent On-Device LLMs. arXiv:2605.03884, 2026.
+\bibitem{bitflip} Y. Yamamoto, S. Matsuura. Bit-Flip Vulnerability of Shared KV-Cache Blocks in LLM Serving Systems. SECRYPT 2026. arXiv:2604.17249.
+\bibitem{kvreuse} S. Liang, Z. Wang, J. Chu, P. Xia, H. Zang, D. Zhou. When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges. arXiv:2601.08343, 2026.
+\bibitem{e2e} J. H. Saltzer, D. P. Reed, D. D. Clark. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277--288, 1984.
+\bibitem{cavers} J. K. Cavers. An Analysis of Pilot Symbol Assisted Modulation for Rayleigh Fading Channels. IEEE Transactions on Vehicular Technology 40(4):686--693, 1991.
+\bibitem{carlini} N. Carlini, C. Liu, \'U. Erlingsson, J. Kos, D. Song. The Secret Sharer: Evaluating and Testing Unintended Memorization in Neural Networks. USENIX Security 2019. arXiv:1802.08232.
+\bibitem{qwen} Qwen Team. Qwen2.5 Technical Report. arXiv:2412.15115, 2024.
+\bibitem{qwen3} Qwen Team. Qwen3-1.7B, model card. \url{https://huggingface.co/Qwen/Qwen3-1.7B}, 2025.
+\bibitem{smollm} L. Ben Allal, A. Lozhkov, E. Bakouch, et al. SmolLM2: When Smol Goes Big -- Data-Centric Training of a Small Language Model. arXiv:2502.02737, 2025.
+\end{thebibliography}
+\end{document}

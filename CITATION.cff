@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite the report."
+title: "handoff-canary: a known-answer check for working-memory (KV cache) handoffs between language models"
+type: software
+authors:
+  - family-names: Nozaki
+    given-names: So
+    affiliation: Qolso
+version: 0.1.0
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/sonozaki7/handoff-canary"
+keywords:
+  - large language models
+  - KV cache
+  - multi-agent systems
+  - latent communication
+  - reliability
+preferred-citation:
+  type: report
+  title: "Handoff Canaries: A Known-Answer Check for Working-Memory Handoffs Between Language Models"
+  authors:
+    - family-names: Nozaki
+      given-names: So
+      affiliation: Qolso
+  year: 2026
+  month: 12
+  url: "https://github.com/sonozaki7/handoff-canary"

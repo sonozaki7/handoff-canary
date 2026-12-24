@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+check & \shortstack{clean\\trusted} & \shortstack{failed\\trusted} & \shortstack{wrong and\\trusted} & \shortstack{right with\\fallback} & \shortstack{AUROC,\\all} & \shortstack{AUROC,\\wrong session} \\
+\midrule
+no check & 100 & 100 & 46.3 (45.2-47.4) & 53.7 (52.4-54.9) & n/a & n/a \\
+cosine similarity, at least 0.5 & 100 & 38 & 15.5 (14.9-16.2) & 82.2 (80.6-83.8) & n/a & n/a \\
+confidence, answer by answer & 100 & 82 & 29.3 (28.2-30.5) & 69.9 (68.3-71.3) & 0.87 (0.86-0.88) & 0.66 (0.64-0.69) \\
+confidence, averaged over a handoff & 98 & 52 & 8.3 (7.3-9.3) & 89.9 (87.9-91.5) & 0.90 (0.88-0.91) & 0.91 (0.88-0.94) \\
+canaries, fill-in probes & 100 & 42 & 8.1 (7.1-9.3) & 89.9 (87.8-91.6) & 0.78 (0.77-0.79) & 0.93 (0.91-0.95) \\
+canaries, question probes (this work) & 100 & 31 & 2.1 (1.6-2.7) & 95.4 (93.4-97.1) & 0.92 (0.91-0.93) & 0.93 (0.91-0.95) \\
+\bottomrule
+\end{tabular}

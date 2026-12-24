@@ -1,0 +1,83 @@
+"""Longer notes: does the check still work, and what does it cost next to re-reading the text?
+
+The check has a fixed size (nine short questions); re-reading grows with the notes.  For notes of
+12, 48, 96 and 192 records this script measures, on the same machine in the same process:
+  * the time for the receiver to read the text itself (what the check must beat)
+  * the time of the canary check, question probes and fill-in probes
+  * the accuracy on real questions and the canary result, for a clean handoff and four failures
+"""
+import argparse, json, os, sys, time
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from handoff_canary.engine import load, cache_bytes
+from handoff_canary import messages as M
+from handoff_canary import channel as C
+
+
+def sync(dev):
+    if dev.type == "mps":
+        torch.mps.synchronize()
+    elif dev.type == "cuda":
+        torch.cuda.synchronize()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--sizes", default="12,48,96,192")
+    ap.add_argument("--n", type=int, default=16)
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    E = load(args.model)
+    tok = E.tok
+    out = open(args.out, "w")
+    import transformers
+    out.write(json.dumps({"meta": True, "model": args.model, "n": args.n, "seed": args.seed, "device": str(E.device),
+                          "torch": torch.__version__, "transformers": transformers.__version__}) + "\n")
+
+    def items(msg):
+        pay = [(M.encode(tok, M.render(tok, msg.notes, q)[1]), M.encode(tok, a)) for _, q, a in msg.payload]
+        chat = [M.probe_item(tok, msg.notes, p) for p in msg.probes if p[2] == "chat"]
+        cloze = [M.probe_item(tok, msg.notes, p) for p in msg.probes if p[2] == "cloze"]
+        return pay, chat, cloze
+
+    for size in [int(x) for x in args.sizes.split(",")]:
+        for i in range(-1, args.n):                      # i = -1 is a warm-up that is not written
+            msg = M.make_long(max(i, 0), size, args.seed)
+            p = M.encode(tok, M.render(tok, msg.notes, "x")[0])
+            pay, chat, cloze = items(msg)
+            sync(E.device); t0 = time.perf_counter()
+            clean = E.prefill(p)
+            sync(E.device); t1 = time.perf_counter()
+            E.score(clean, len(p), chat)
+            sync(E.device); t2 = time.perf_counter()
+            E.score(clean, len(p), cloze)
+            sync(E.device); t3 = time.perf_counter()
+            E.score(clean, len(p), pay[:1])
+            sync(E.device); t4 = time.perf_counter()
+            if i < 0:
+                continue
+            other = M.make_long((i + 1) % args.n, size, args.seed)
+            op = M.encode(tok, M.render(tok, other.notes, "x")[0])
+            conds = {"clean": (clean, len(p)), "misroute": (E.prefill(op), len(op)),
+                     "quant_head4": (C.quantize(clean, 4, "head"), len(p)), "trunc_head1": (C.truncate_head(clean, 1), len(p)),
+                     "trunc_tail10": (C.truncate_tail(clean, 0.1), len(p))}
+            for cond, (cache, start) in conds.items():
+                r = E.score(cache, start, pay + chat)
+                rc = E.score(cache, start, cloze)
+                row = {"size": size, "i": i, "cond": cond, "P": len(p), "pay": [int(x["ok"]) for x in r[:6]],
+                       "chat": sum(x["ok"] for x in r[6:]), "cloze": sum(x["ok"] for x in rc)}
+                if cond == "clean":
+                    row.update({"t_read": t1 - t0, "t_chat": t2 - t1, "t_cloze": t3 - t2, "t_answer": t4 - t3,
+                                "chat_tokens": sum(len(a) + len(b) for a, b in chat), "cloze_tokens": sum(len(a) + len(b) for a, b in cloze),
+                                "bytes16": cache_bytes(clean, 16), "text_bytes": len(msg.notes.encode())})
+                out.write(json.dumps(row) + "\n")
+            out.flush()
+        print(f"[{time.strftime('%H:%M:%S')}] size {size} done, {len(p)} tokens", flush=True)
+    out.close()
+
+
+if __name__ == "__main__":
+    main()
