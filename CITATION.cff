@@ -10,6 +10,10 @@ version: 0.1.0
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/sonozaki7/handoff-canary"
+identifiers:
+  - type: swh
+    value: "swh:1:rev:38d212d09379a6fd000f457453660dc06afe160f"
+    description: "Software Heritage copy of the v0.1.0 commit"
 keywords:
   - large language models
   - KV cache

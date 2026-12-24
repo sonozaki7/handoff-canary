@@ -204,6 +204,12 @@ reproduces the files as published.
 }
 ```
 
+Permanent copies, in case this page ever moves: the v0.1.0 commit is kept by
+[Software Heritage](https://archive.softwareheritage.org/swh:1:rev:38d212d09379a6fd000f457453660dc06afe160f)
+(`swh:1:rev:38d212d09379a6fd000f457453660dc06afe160f`) and by the
+[Internet Archive](https://web.archive.org/web/20261224182247/https://github.com/sonozaki7/handoff-canary), and the
+[v0.1.0 release](https://github.com/sonozaki7/handoff-canary/releases/tag/v0.1.0) carries the report as a PDF.
+
 ## How this was made
 
 The author chose the topic (direct handoffs of internal state between AI agents) and set the goal. An AI agent
