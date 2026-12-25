@@ -47,12 +47,15 @@ probes pass at \nQHeadCloze\% on a cache that answers \nQHeadAcc\% of real quest
 original cache says little (cosine \nNoiseCos{} at \nNoiseAcc\% accuracy). (5)~The check is only as sharp as the
 receiver is reliable: in \nOthersN{} other settings, where the receiver answers \nOthersCleanLo--\nOthersCleanHi\% of
 real questions on a clean handoff, wrong and trusted answers fall from \nOthersBlindLo--\nOthersBlindHi\% to
-\nOthersSilentLo--\nOthersSilentHi\%. (6)~On Qwen2.5-Instruct with 3, 7 and 14 billion parameters the pass mark of the
+\nOthersSilentLo--\nOthersSilentHi\%. (6)~On Qwen2.5-Instruct with 3, 7 and 14 billion parameters (\nLargerMessages{} messages each) the pass mark of the
 small model, used unchanged, cuts wrong and trusted answers from \nLargerBlindLo--\nLargerBlindHi\% to
 \nLargerSilentCarriedLo--\nLargerSilentCarriedHi\%; the larger models tolerate some faults that ruin the small one,
 and are misled by another session's cache just the same. (7)~The check costs nine short questions. That is more than re-reading for
-short notes and \nScaleBigRatio{} of it at \nScaleBigTok{} tokens, a length at which our small model is itself no longer
-reliable, so we do not show a setting where the check is both cheap and useful. The experiments are small: one main
+short notes. At \nScCommonTok{} tokens it is \nScCRatioLo--\nScCRatioHi{} of re-reading for the three larger models;
+the small model no longer reads notes of that length reliably, the larger ones do
+(\nScCAccLo--\nScCAccHi\% of real questions right), and for them wrong and trusted answers over four failures fall
+from \nScCBlindLo--\nScCBlindHi\% to \nScCSilentLo--\nScCSilentHi\% (\nScFourteenN{} messages per length). The
+experiments are small: one main
 model with 1.5 billion parameters, short runs on the others, synthetic look-up questions. Code, data and every
 per-answer record are public.
 \end{abstract}
@@ -428,8 +431,9 @@ other rows ignore capital letters, see the text). Columns as in Table~\ref{tab:m
 \setlength{\tabcolsep}{4pt}
 \fitwidth{\input{tab_scoring.tex}}
 \caption{Two ways of scoring an answer: exact match, and the same ignoring capital letters. The first four columns
-are for clean handoffs. The pass mark is set again under each way of scoring, and \emph{wrong and trusted} is the
-share of all answers on the eleven failures that are wrong and trusted with that pass mark.}
+are for clean handoffs. The pass mark is set again under each way of scoring, on the first \nLargerCal{} messages, and
+\emph{wrong and trusted} is the share of all answers on the eleven failures, over the other \nLargerTest{} messages,
+that are wrong and trusted with that pass mark.}
 \label{tab:scoring}
 \end{table}
 
@@ -444,10 +448,10 @@ pass give logits that differ by at most 0.31 (3B), 0.21 (7B) and 0.14 (14B), as 
 model with 4-bit weights the difference is 0.90, above the limit of 0.5 that our validation script allows; its row is
 shown for comparison and carries less weight.
 
-\textbf{A scoring problem, found on the way.} By exact match the 7B model seemed to fail the task: \nBSevenCleanExact\%
-of real questions right on a clean handoff. The cause was the scoring, not the model. Asked for a status in one word,
-the larger models write it with a capital letter (``Amber'' where the notes say ``amber''), and an exact match counts
-that as wrong: \nBSevenCleanStatusExact\% of status questions are right by exact match and \nBSevenCleanStatus\% when
+\textbf{A scoring problem, found on the way.} By exact match the 7B model looked much worse than the small one:
+\nBSevenCleanExact\% of real questions right on a clean handoff. The cause was the scoring, not the model. Asked for a
+status in one word, the 7B and 14B models write it with a capital letter (``Amber'' where the notes say ``amber'';
+the 3B model rarely does), and an exact match counts that as wrong: \nBSevenCleanStatusExact\% of status questions are right by exact match and \nBSevenCleanStatus\% when
 capital letters are ignored. From version 0.2.0 every answer is therefore scored both ways, the check in the released
 code accepts an answer that differs only in capital letters, and the larger models are reported with the second way
 of scoring; Table~\ref{tab:scoring} gives both. The runs of the earlier sections were scored by exact match and were
@@ -458,7 +462,9 @@ exact match and from \nCaseBlindFold\% to \nCaseSilentFold\% when capital letter
 the conclusion does not depend on the choice. For the larger ones it does, and that is a lesson of its own: a
 known-answer check is only as good as the way its answers are compared.
 
-\textbf{Results} (Table~\ref{tab:larger}). On a clean handoff the larger models answer
+\textbf{Results} (Table~\ref{tab:larger}). The ranges in this paragraph are over the \nLargerPooledN{} runs whose
+validation passed (3B in half precision, 7B and 14B); the 3B run with 4-bit weights is in the tables and at the end of
+this section. On a clean handoff the larger models answer
 \nLargerCleanLo--\nLargerCleanHi\% of real questions. With no check, \nLargerBlindLo--\nLargerBlindHi\% of all
 answers on the eleven failures are wrong and trusted. With the check and a fallback to text, and each run's own pass
 mark, \nLargerSilentLo--\nLargerSilentHi\% are. A pass mark set on ten messages is rough: for the 3B model in half
@@ -473,8 +479,9 @@ models (\nBSevenFirstTokAcc\% and \nBFourteenFirstTokAcc\%). Noise at 3\% of the
 \nNoiseAcc\% of real questions right for the 1.5B model and \nBThreeNoiseAcc\%, \nBSevenNoiseAcc\% and
 \nBFourteenNoiseAcc\% for the three larger ones. Tolerance does not simply grow with size: naive 4-bit compression of
 the cache with one scale per head leaves \nQHeadAcc\%, \nBThreeQHeadAcc\%, \nBSevenQHeadAcc\% and
-\nBFourteenQHeadAcc\% in order of size. Overall fewer of the eleven failures still hurt as the model grows, which is
-why fewer answers are wrong without a check. The check needs no list of which fault is dangerous for which model. Where the receiver can
+\nBFourteenQHeadAcc\% in order of size. Fewer of the eleven failures hurt
+than for the 1.5B model: \nCoreHurtN{} there (accuracy at least ten points under clean), against \nBThreeHurtN{} (3B),
+\nBSevenHurtN{} (7B) and \nBFourteenHurtN{} (14B), which is why fewer answers are wrong without a check. The check needs no list of which fault is dangerous for which model. Where the receiver can
 still read the cache its probes pass and the handoff is trusted (\nBFourteenFirstTokTrusted\% of the 14B model's
 handoffs with the first token lost); where it cannot, they fail.
 
@@ -487,7 +494,8 @@ session's code in \nBThreeMisOther\%, \nBSevenMisOther\% and \nBFourteenMisOther
 \nBFourteenDropSilent\% of the answers in that condition are wrong and trusted: damage that happens to miss all
 three canaries is not seen. More canaries would narrow that gap; we did not test how many are needed.
 
-\emph{4-bit weights by themselves change little.} The 3B model with 4-bit weights answers \nBThreeQClean\% of real
+\emph{4-bit weights by themselves change little.} This is the run whose validation exceeded our limit, so we give
+it only as a comparison. The 3B model with 4-bit weights answers \nBThreeQClean\% of real
 questions on a clean handoff (\nBThreeClean\% in half precision), and wrong and trusted answers fall from
 \nBThreeQBlindSilent\% to \nBThreeQSilentCarried\% with the pass mark of the main run (\nBThreeBlindSilent\% to
 \nBThreeSilentCarried\% in half precision).
@@ -520,10 +528,38 @@ The longer notes are also harder for this small model itself, partly because the
 resemble each other. From a clean cache it answers \nScaleAccList{} of real questions at the four lengths, and the
 canary probes fall with it (\nScaleChatList). With the pass mark set on the short notes, the check then trusts only
 \nScaleTrustedList{} of clean handoffs. The probes report something true, that this receiver no longer reads such
-notes reliably, but a fallback to text cannot help there, because the same model reads the text no better. Our
-experiments therefore contain no setting in which the check is both cheap and useful: where it is cheap, this model
-is too weak. Showing that needs a model that stays reliable on long contexts, with a pass mark set at the length at
-which it will be used.
+notes reliably, but a fallback to text cannot help there, because the same model reads the text no better. For
+this model there is therefore no setting in which the check is both cheap and useful: where it is cheap, the model
+is too weak.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_scaling_larger.tex}}
+\caption{Longer notes on the larger models, \nScFourteenN{} messages per length, with the pass mark of the main run
+(\nK{} of 9); answers scored ignoring capital letters. For each failure: the share of real questions the receiver
+still answers correctly from that cache, and the share of those handoffs the check trusts. \emph{wrong and trusted}:
+share of all answers over the four failures, when every handoff is trusted and with the check. \emph{check / read}
+as in Table~\ref{tab:scaling}; the times are medians on a shared cloud GPU.}
+\label{tab:scalinglarger}
+\end{table}
+
+\emph{Larger models on longer notes.} The larger models still read notes that the small one cannot
+(Table~\ref{tab:scalinglarger}). From a clean cache the 3B model answers \nScThreeAccList{} of real questions at the
+lengths we tried, the 7B model \nScSevenAccList{} and the 14B model \nScFourteenAccList, and \nScCleanPhrase, with the
+pass mark of the main run carried over unchanged. \nScCostPhrase. Over the four failures of this run, the share of
+answers that are wrong and trusted at that length falls \nScFallPhrase. For these models there is thus a setting in
+which the check is cheap and useful at once: long notes, where it costs a third of reading them again, or less, and
+removes most of the wrong and trusted answers.
+
+Two cautions belong with that. The run is small: \nScFourteenN{} messages per length, four failures, and times taken
+on a shared cloud GPU (the 7B and 14B models with 4-bit weights). And the check again follows the receiver, not the
+fault. A cache from another session is never trusted at any length, and neither is a cache that lost its last tenth.
+But the naive 4-bit cache, which the 14B model mostly still reads
+(\nScFourteenQHeadAccLo--\nScFourteenQHeadAccHi\% of real questions right), passes every check, and up to
+\nScFourteenQHeadSilentHi\% of the answers from it are wrong and trusted. Three canaries cannot see damage that is
+spread thinly over \nScFourteenBigRecords{} records. Longer notes will need more canaries, and we did not test how
+many.
 
 Fewer probes cost less and see less. With three probes (one per canary, one per kind) the share of answers that
 are wrong and trusted is \nThreeSilentLo--\nThreeSilentHi\%, depending on which kind of question goes with which
@@ -593,8 +629,9 @@ receivers are simulated by rounding weights. We did not observe failures of a re
 \item \textbf{A choice of conditions.} Pooled numbers depend on which conditions we included; the per-condition
 table is the primary result.
 \item \textbf{Cost.} For short messages the check costs more than reading the text. It becomes cheap for long
-contexts, but there the small model we tested is no longer reliable, so we do not show a setting in which the check
-is both cheap and useful. Our longest notes are about three thousand tokens.
+contexts, where the small model is no longer reliable. That the check is cheap and useful at once is shown only for
+the three larger models, on \nScFourteenN{} messages per length and four failures, with times from a shared cloud
+GPU. Our longest notes are a few thousand tokens, and three canaries already miss mild damage at that length.
 \item \textbf{False alarms and misses.} The check sends some usable handoffs back to text and trusts some damaged
 ones (Table~\ref{tab:conditions}). With nine probes its estimate of a single handoff is coarse.
 \item \textbf{Not security.} A deceptive sender defeats the check, and the check says nothing about errors in the
@@ -612,9 +649,11 @@ different faults, stopped most silent errors at the cost of some unnecessary fal
 that byte-level checks cannot see by design: a cache that is intact but unreadable for this receiver, and, when
 canary values are fresh, a readable cache from the wrong session. The check is only as good as its probes, which
 must look like the real use, and only as sharp as the receiver is reliable: where a small model reads even clean
-handoffs poorly, the pass mark has to be low and more errors get through. Whether the check pays in practice
-depends on models that stay reliable on contexts long enough to make re-reading expensive. Ours do not, and that
-experiment remains to be done.
+handoffs poorly, the pass mark has to be low and more errors get through. Whether the check pays depends on
+models that stay reliable on contexts long enough to make re-reading expensive. The small models here do not. The three
+larger ones do: on notes of \nScCommonTok{} tokens the check cost them a third of reading again, or less, and
+removed most wrong and trusted answers, in a small run. Longer contexts, more canaries, other model families and
+real serving systems remain to be tested.
 
 \section*{Reproducibility}
 Code, the raw per-answer records of every run, the analysis script that produces every number, table and figure in

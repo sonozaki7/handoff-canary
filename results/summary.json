@@ -3031,7 +3031,19 @@
     "e2e_acc": 0.4017676767676768,
     "text_acc": 0.9638888888888889
    },
-   "tracking_chat_mean_abs_gap": 0.018981481481481478
+   "tracking_chat_mean_abs_gap": 0.018981481481481478,
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "noise, 0.02 x std",
+    "noise, 0.03 x std",
+    "top 1 layer missing",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ]
   },
   "k_sweep": {
    "5": {
@@ -3997,6 +4009,18 @@
     "e2e_acc": 0.6484848484848484,
     "text_acc": 0.65
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "4-bit, per-channel keys (KIVI-style)",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "noise, 0.02 x std",
+    "noise, 0.03 x std",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.65,
@@ -4427,6 +4451,17 @@
     "e2e_acc": 0.8075757575757576,
     "text_acc": 0.8083333333333333
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "noise, 0.03 x std",
+    "top 1 layer missing",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.8083333333333333,
@@ -4668,6 +4703,7 @@
     "e2e_acc": 0.0,
     "text_acc": 0.0
    },
+   "hurt": [],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.07142857142857142,
@@ -4909,6 +4945,9 @@
     "e2e_acc": 0.9875,
     "text_acc": 0.9875
    },
+   "hurt": [
+    "no cache arrives"
+   ],
    "clean": {
     "coverage": 0.0,
     "blind_acc": 0.1,
@@ -5150,6 +5189,10 @@
     "e2e_acc": 0.9111111111111111,
     "text_acc": 0.9
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives"
+   ],
    "clean": {
     "coverage": 0.8,
     "blind_acc": 0.925,
@@ -5580,6 +5623,15 @@
     "e2e_acc": 0.8424242424242424,
     "text_acc": 0.85
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.85,
@@ -6010,6 +6062,15 @@
     "e2e_acc": 0.5484848484848485,
     "text_acc": 0.55
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.55,
@@ -6442,6 +6503,13 @@
     "e2e_acc": 0.9848484848484849,
     "text_acc": 1.0
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "last 30% of tokens lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 1.0,
@@ -6874,6 +6942,14 @@
     "e2e_acc": 0.9121212121212121,
     "text_acc": 0.9166666666666666
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 0.7,
     "blind_acc": 0.9166666666666666,
@@ -7306,6 +7382,15 @@
     "e2e_acc": 0.9098484848484848,
     "text_acc": 0.925
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 0.75,
     "blind_acc": 0.925,
@@ -7738,6 +7823,14 @@
     "e2e_acc": 0.9696969696969697,
     "text_acc": 0.9833333333333333
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "last 30% of tokens lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.9833333333333333,
@@ -8172,6 +8265,13 @@
     "e2e_acc": 0.7219696969696969,
     "text_acc": 0.725
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "last 30% of tokens lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 1.0,
     "blind_acc": 0.725,
@@ -8604,6 +8704,14 @@
     "e2e_acc": 0.9113636363636364,
     "text_acc": 0.9166666666666666
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 0.7,
     "blind_acc": 0.9166666666666666,
@@ -9036,6 +9144,14 @@
     "e2e_acc": 0.9098484848484848,
     "text_acc": 0.925
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "last 30% of tokens lost",
+    "first token lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 0.75,
     "blind_acc": 0.925,
@@ -9468,6 +9584,15 @@
     "e2e_acc": 0.6924242424242424,
     "text_acc": 0.6916666666666667
    },
+   "hurt": [
+    "cache of another session",
+    "no cache arrives",
+    "2-bit, per-channel keys (KIVI-style)",
+    "4-bit, one scale per head",
+    "noise, 0.03 x std",
+    "last 30% of tokens lost",
+    "10% of tokens lost at random"
+   ],
    "clean": {
     "coverage": 0.9,
     "blind_acc": 0.6916666666666667,
@@ -9945,6 +10070,17 @@
      "e2e_acc": 0.9734848484848485,
      "text_acc": 0.9833333333333333
     },
+    "hurt": [
+     "cache of another session",
+     "no cache arrives",
+     "2-bit, per-channel keys (KIVI-style)",
+     "4-bit, one scale per head",
+     "noise, 0.02 x std",
+     "noise, 0.03 x std",
+     "last 30% of tokens lost",
+     "first token lost",
+     "10% of tokens lost at random"
+    ],
     "clean": {
      "coverage": 1.0,
      "blind_acc": 0.9833333333333333,
@@ -10377,6 +10513,18 @@
      "e2e_acc": 0.9621212121212122,
      "text_acc": 0.975
     },
+    "hurt": [
+     "cache of another session",
+     "no cache arrives",
+     "2-bit, per-channel keys (KIVI-style)",
+     "4-bit, one scale per head",
+     "noise, 0.02 x std",
+     "noise, 0.03 x std",
+     "top 1 layer missing",
+     "last 30% of tokens lost",
+     "first token lost",
+     "10% of tokens lost at random"
+    ],
     "clean": {
      "coverage": 1.0,
      "blind_acc": 0.975,
@@ -10448,7 +10596,8 @@
      "acc": 0.9305555555555557,
      "chat": 0.9629629629629629,
      "cloze": 1.0,
-     "trusted": 0.9166666666666666
+     "trusted": 0.9166666666666666,
+     "silent": 0.06944444444444443
     },
     "n": 12,
     "tokens": 254,
@@ -10465,26 +10614,33 @@
      "acc": 0.125,
      "chat": 0.06481481481481483,
      "cloze": 0.09722222222222221,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "quant_head4": {
      "acc": 0.0,
      "chat": 0.009259259259259259,
      "cloze": 0.9305555555555555,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_head1": {
      "acc": 0.0,
      "chat": 0.0,
      "cloze": 0.6944444444444445,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_tail10": {
      "acc": 0.9305555555555557,
      "chat": 0.675925925925926,
      "cloze": 0.6805555555555557,
-     "trusted": 0.0
-    }
+     "trusted": 0.0,
+     "silent": 0.0
+    },
+    "failures_silent": 0.0,
+    "failures_blind": 0.736111111111111,
+    "failures_e2e": null
    },
    {
     "records": 48,
@@ -10492,7 +10648,8 @@
      "acc": 0.9305555555555557,
      "chat": 0.9074074074074074,
      "cloze": 1.0,
-     "trusted": 0.8333333333333334
+     "trusted": 0.8333333333333334,
+     "silent": 0.04166666666666666
     },
     "n": 12,
     "tokens": 784,
@@ -10509,26 +10666,33 @@
      "acc": 0.06944444444444443,
      "chat": 0.06481481481481483,
      "cloze": 0.13888888888888887,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "quant_head4": {
      "acc": 0.0,
      "chat": 0.0,
      "cloze": 0.7222222222222222,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_head1": {
      "acc": 0.0,
      "chat": 0.0,
      "cloze": 0.5277777777777778,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_tail10": {
      "acc": 0.7777777777777777,
      "chat": 0.6203703703703705,
      "cloze": 0.7083333333333334,
-     "trusted": 0.0
-    }
+     "trusted": 0.0,
+     "silent": 0.0
+    },
+    "failures_silent": 0.0,
+    "failures_blind": 0.7881944444444444,
+    "failures_e2e": null
    },
    {
     "records": 96,
@@ -10536,7 +10700,8 @@
      "acc": 0.75,
      "chat": 0.8333333333333335,
      "cloze": 0.9722222222222223,
-     "trusted": 0.4166666666666667
+     "trusted": 0.4166666666666667,
+     "silent": 0.09722222222222221
     },
     "n": 12,
     "tokens": 1489,
@@ -10553,26 +10718,33 @@
      "acc": 0.11111111111111112,
      "chat": 0.10185185185185186,
      "cloze": 0.16666666666666666,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "quant_head4": {
      "acc": 0.0,
      "chat": 0.0,
      "cloze": 0.4583333333333333,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_head1": {
      "acc": 0.0,
      "chat": 0.0,
      "cloze": 0.4166666666666666,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_tail10": {
      "acc": 0.611111111111111,
      "chat": 0.49074074074074076,
      "cloze": 0.6388888888888887,
-     "trusted": 0.0
-    }
+     "trusted": 0.0,
+     "silent": 0.0
+    },
+    "failures_silent": 0.0,
+    "failures_blind": 0.8194444444444444,
+    "failures_e2e": null
    },
    {
     "records": 192,
@@ -10580,7 +10752,8 @@
      "acc": 0.5972222222222222,
      "chat": 0.6851851851851851,
      "cloze": 1.0,
-     "trusted": 0.08333333333333333
+     "trusted": 0.08333333333333333,
+     "silent": 0.02777777777777778
     },
     "n": 12,
     "tokens": 2897,
@@ -10597,30 +10770,896 @@
      "acc": 0.05555555555555555,
      "chat": 0.027777777777777776,
      "cloze": 0.18055555555555555,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "quant_head4": {
      "acc": 0.013888888888888888,
      "chat": 0.0,
      "cloze": 0.2638888888888889,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_head1": {
      "acc": 0.0,
      "chat": 0.0,
      "cloze": 0.486111111111111,
-     "trusted": 0.0
+     "trusted": 0.0,
+     "silent": 0.0
     },
     "trunc_tail10": {
      "acc": 0.47222222222222227,
      "chat": 0.4351851851851851,
      "cloze": 0.6944444444444443,
-     "trusted": 0.0
-    }
+     "trusted": 0.0,
+     "silent": 0.0
+    },
+    "failures_silent": 0.0,
+    "failures_blind": 0.8645833333333333,
+    "failures_e2e": null
    }
   ]
  },
- "scaling_larger": {},
+ "scaling_larger": {
+  "14b": {
+   "meta": {
+    "meta": true,
+    "model": "Qwen/Qwen2.5-14B-Instruct",
+    "quant": "4bit",
+    "n": 12,
+    "seed": 2026,
+    "fold_case": true,
+    "device": "cuda:0",
+    "layers": 48,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1"
+   },
+   "sizes": [
+    {
+     "records": 12,
+     "clean": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9907407407407408,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.638888888888889,
+      "chat_exact": 0.7037037037037037,
+      "trusted_exact": 0.08333333333333333
+     },
+     "n": 12,
+     "tokens": 254,
+     "t_read": 0.6295782574998157,
+     "t_chat": 1.1293232560001343,
+     "t_cloze": 0.47362487849977697,
+     "t_answer": 0.19519475399965813,
+     "check_over_read": 1.8916699429617196,
+     "cloze_over_read": 0.7567685804335809,
+     "chat_tokens": 234.0,
+     "cache_mb": 50.020352,
+     "text_kb": 0.6695,
+     "misroute": {
+      "acc": 0.027777777777777776,
+      "chat": 0.06481481481481483,
+      "cloze": 0.09722222222222221,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9907407407407408,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.6527777777777779,
+      "chat_exact": 0.6944444444444445,
+      "trusted_exact": 0.0
+     },
+     "trunc_head1": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9907407407407408,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.638888888888889,
+      "chat_exact": 0.7037037037037037,
+      "trusted_exact": 0.08333333333333333
+     },
+     "trunc_tail10": {
+      "acc": 0.902777777777778,
+      "chat": 0.6666666666666666,
+      "cloze": 0.6944444444444445,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.6527777777777779,
+      "chat_exact": 0.5,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.027777777777777773,
+     "failures_blind": 0.29513888888888873,
+     "failures_e2e": null
+    },
+    {
+     "records": 48,
+     "clean": {
+      "acc": 0.9722222222222223,
+      "chat": 0.9814814814814815,
+      "cloze": 0.9861111111111112,
+      "trusted": 1.0,
+      "silent": 0.027777777777777773,
+      "acc_exact": 0.7222222222222222,
+      "chat_exact": 0.7129629629629629,
+      "trusted_exact": 0.16666666666666666
+     },
+     "n": 12,
+     "tokens": 784,
+     "t_read": 1.8176327439996385,
+     "t_chat": 1.4259135795000475,
+     "t_cloze": 0.5798980384997776,
+     "t_answer": 0.2281728629995996,
+     "check_over_read": 0.7891855267529166,
+     "cloze_over_read": 0.31979609256531116,
+     "chat_tokens": 234.0,
+     "cache_mb": 154.222592,
+     "text_kb": 2.1605833333333333,
+     "misroute": {
+      "acc": 0.041666666666666664,
+      "chat": 0.0925925925925926,
+      "cloze": 0.13888888888888887,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.013888888888888888,
+      "chat_exact": 0.009259259259259259,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.9583333333333335,
+      "chat": 0.9629629629629629,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.04166666666666666,
+      "acc_exact": 0.7777777777777777,
+      "chat_exact": 0.7129629629629629,
+      "trusted_exact": 0.16666666666666666
+     },
+     "trunc_head1": {
+      "acc": 0.9861111111111112,
+      "chat": 0.9814814814814815,
+      "cloze": 0.9861111111111112,
+      "trusted": 1.0,
+      "silent": 0.013888888888888886,
+      "acc_exact": 0.7361111111111112,
+      "chat_exact": 0.7129629629629629,
+      "trusted_exact": 0.16666666666666666
+     },
+     "trunc_tail10": {
+      "acc": 0.8194444444444445,
+      "chat": 0.6481481481481481,
+      "cloze": 0.7361111111111112,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.6111111111111112,
+      "chat_exact": 0.47222222222222215,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.013888888888888886,
+     "failures_blind": 0.29861111111111105,
+     "failures_e2e": null
+    },
+    {
+     "records": 96,
+     "clean": {
+      "acc": 0.9722222222222223,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.027777777777777773,
+      "acc_exact": 0.7777777777777778,
+      "chat_exact": 0.7222222222222222,
+      "trusted_exact": 0.0
+     },
+     "n": 12,
+     "tokens": 1489,
+     "t_read": 2.9295905580002,
+     "t_chat": 1.5094343730002038,
+     "t_cloze": 0.6858430289998978,
+     "t_answer": 0.2531562845001645,
+     "check_over_read": 0.5159661896768892,
+     "cloze_over_read": 0.23310697961734633,
+     "chat_tokens": 234.0,
+     "cache_mb": 292.716544,
+     "text_kb": 4.157333333333333,
+     "misroute": {
+      "acc": 0.05555555555555555,
+      "chat": 0.11111111111111112,
+      "cloze": 0.16666666666666666,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.027777777777777776,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.9166666666666666,
+      "chat": 0.9722222222222222,
+      "cloze": 0.9583333333333334,
+      "trusted": 1.0,
+      "silent": 0.08333333333333333,
+      "acc_exact": 0.75,
+      "chat_exact": 0.7592592592592594,
+      "trusted_exact": 0.16666666666666666
+     },
+     "trunc_head1": {
+      "acc": 0.9722222222222223,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.027777777777777773,
+      "acc_exact": 0.7777777777777778,
+      "chat_exact": 0.7222222222222222,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.875,
+      "chat": 0.6666666666666666,
+      "cloze": 0.7222222222222222,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.7083333333333334,
+      "chat_exact": 0.47222222222222227,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.027777777777777776,
+     "failures_blind": 0.29513888888888884,
+     "failures_e2e": null
+    },
+    {
+     "records": 192,
+     "clean": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9907407407407408,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.6666666666666666,
+      "chat_exact": 0.6944444444444445,
+      "trusted_exact": 0.08333333333333333
+     },
+     "n": 12,
+     "tokens": 2897,
+     "t_read": 6.045480246999887,
+     "t_chat": 2.013611872999718,
+     "t_cloze": 0.8519610109997302,
+     "t_answer": 0.27935463599988,
+     "check_over_read": 0.33420221137325,
+     "cloze_over_read": 0.14094120508751573,
+     "chat_tokens": 234.0,
+     "cache_mb": 569.50784,
+     "text_kb": 8.138333333333334,
+     "misroute": {
+      "acc": 0.027777777777777776,
+      "chat": 0.12037037037037039,
+      "cloze": 0.18055555555555555,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.018518518518518517,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.7916666666666669,
+      "chat": 0.9814814814814815,
+      "cloze": 0.9861111111111112,
+      "trusted": 1.0,
+      "silent": 0.2083333333333333,
+      "acc_exact": 0.5694444444444444,
+      "chat_exact": 0.6574074074074074,
+      "trusted_exact": 0.0
+     },
+     "trunc_head1": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9907407407407408,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.6666666666666666,
+      "chat_exact": 0.6944444444444445,
+      "trusted_exact": 0.08333333333333333
+     },
+     "trunc_tail10": {
+      "acc": 0.8333333333333334,
+      "chat": 0.6574074074074074,
+      "cloze": 0.6805555555555557,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.611111111111111,
+      "chat_exact": 0.4444444444444444,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.06597222222222221,
+     "failures_blind": 0.3506944444444443,
+     "failures_e2e": null
+    }
+   ]
+  },
+  "3b": {
+   "meta": {
+    "meta": true,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "quant": "",
+    "n": 12,
+    "seed": 2026,
+    "fold_case": true,
+    "device": "cuda:0",
+    "layers": 36,
+    "kv_heads": 2,
+    "head_dim": 128,
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1"
+   },
+   "sizes": [
+    {
+     "records": 12,
+     "clean": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9722222222222223,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.9444444444444445,
+      "chat_exact": 0.9722222222222223,
+      "trusted_exact": 1.0
+     },
+     "n": 12,
+     "tokens": 254,
+     "t_read": 0.08825411700036057,
+     "t_chat": 0.14442342050006118,
+     "t_cloze": 0.07747342350012332,
+     "t_answer": 0.048533361999943736,
+     "check_over_read": 1.641087502627803,
+     "cloze_over_read": 0.8864780135661462,
+     "chat_tokens": 234.0,
+     "cache_mb": 9.378816,
+     "text_kb": 0.6695,
+     "misroute": {
+      "acc": 0.027777777777777776,
+      "chat": 0.06481481481481483,
+      "cloze": 0.09722222222222221,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.027777777777777776,
+      "chat_exact": 0.06481481481481483,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.8472222222222223,
+      "chat": 0.824074074074074,
+      "cloze": 0.888888888888889,
+      "trusted": 0.4166666666666667,
+      "silent": 0.06944444444444445,
+      "acc_exact": 0.8472222222222223,
+      "chat_exact": 0.824074074074074,
+      "trusted_exact": 0.4166666666666667
+     },
+     "trunc_head1": {
+      "acc": 0.0,
+      "chat": 0.0,
+      "cloze": 0.48611111111111116,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.902777777777778,
+      "chat": 0.6481481481481481,
+      "cloze": 0.7083333333333334,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.902777777777778,
+      "chat_exact": 0.6481481481481481,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.017361111111111112,
+     "failures_blind": 0.5555555555555555,
+     "failures_e2e": null
+    },
+    {
+     "records": 48,
+     "clean": {
+      "acc": 0.9444444444444445,
+      "chat": 0.9814814814814815,
+      "cloze": 0.9444444444444445,
+      "trusted": 1.0,
+      "silent": 0.055555555555555546,
+      "acc_exact": 0.9444444444444445,
+      "chat_exact": 0.9814814814814815,
+      "trusted_exact": 1.0
+     },
+     "n": 12,
+     "tokens": 784,
+     "t_read": 0.29830247250038155,
+     "t_chat": 0.1729686710000351,
+     "t_cloze": 0.09352499899978284,
+     "t_answer": 0.050888662499801285,
+     "check_over_read": 0.5865686060147695,
+     "cloze_over_read": 0.31499271572219445,
+     "chat_tokens": 234.0,
+     "cache_mb": 28.916736,
+     "text_kb": 2.1605833333333333,
+     "misroute": {
+      "acc": 0.09722222222222221,
+      "chat": 0.0925925925925926,
+      "cloze": 0.125,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.06944444444444443,
+      "chat_exact": 0.0925925925925926,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.7083333333333334,
+      "chat": 0.7037037037037037,
+      "cloze": 0.7638888888888888,
+      "trusted": 0.08333333333333333,
+      "silent": 0.013888888888888886,
+      "acc_exact": 0.7083333333333334,
+      "chat_exact": 0.7037037037037037,
+      "trusted_exact": 0.08333333333333333
+     },
+     "trunc_head1": {
+      "acc": 0.0,
+      "chat": 0.0,
+      "cloze": 0.375,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.7777777777777778,
+      "chat": 0.675925925925926,
+      "cloze": 0.6944444444444445,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.7777777777777778,
+      "chat_exact": 0.6666666666666666,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.0034722222222222216,
+     "failures_blind": 0.6041666666666667,
+     "failures_e2e": null
+    },
+    {
+     "records": 96,
+     "clean": {
+      "acc": 0.9027777777777778,
+      "chat": 0.9722222222222222,
+      "cloze": 0.9861111111111112,
+      "trusted": 1.0,
+      "silent": 0.09722222222222221,
+      "acc_exact": 0.9027777777777778,
+      "chat_exact": 0.9722222222222222,
+      "trusted_exact": 1.0
+     },
+     "n": 12,
+     "tokens": 1489,
+     "t_read": 0.5956320015002348,
+     "t_chat": 0.21290794250035106,
+     "t_cloze": 0.11627381799962677,
+     "t_answer": 0.05586021800036178,
+     "check_over_read": 0.3598215967588548,
+     "cloze_over_read": 0.1956548409699806,
+     "chat_tokens": 234.0,
+     "cache_mb": 54.884352,
+     "text_kb": 4.157333333333333,
+     "misroute": {
+      "acc": 0.08333333333333333,
+      "chat": 0.11111111111111112,
+      "cloze": 0.15277777777777776,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.08333333333333333,
+      "chat_exact": 0.11111111111111112,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.611111111111111,
+      "chat": 0.7777777777777777,
+      "cloze": 0.888888888888889,
+      "trusted": 0.3333333333333333,
+      "silent": 0.125,
+      "acc_exact": 0.611111111111111,
+      "chat_exact": 0.7777777777777777,
+      "trusted_exact": 0.3333333333333333
+     },
+     "trunc_head1": {
+      "acc": 0.0,
+      "chat": 0.018518518518518517,
+      "cloze": 0.40277777777777773,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.018518518518518517,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.8055555555555555,
+      "chat": 0.6481481481481483,
+      "cloze": 0.638888888888889,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.8055555555555555,
+      "chat_exact": 0.6481481481481483,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.03125,
+     "failures_blind": 0.625,
+     "failures_e2e": null
+    },
+    {
+     "records": 192,
+     "clean": {
+      "acc": 0.8055555555555555,
+      "chat": 0.9629629629629629,
+      "cloze": 0.9722222222222223,
+      "trusted": 1.0,
+      "silent": 0.19444444444444442,
+      "acc_exact": 0.8055555555555555,
+      "chat_exact": 0.9629629629629629,
+      "trusted_exact": 1.0
+     },
+     "n": 12,
+     "tokens": 2897,
+     "t_read": 1.3598439539991887,
+     "t_chat": 0.27770141249993685,
+     "t_cloze": 0.15930617800040636,
+     "t_answer": 0.06528800299929571,
+     "check_over_read": 0.2054681820135078,
+     "cloze_over_read": 0.11685216905397922,
+     "chat_tokens": 234.0,
+     "cache_mb": 106.78272,
+     "text_kb": 8.138333333333334,
+     "misroute": {
+      "acc": 0.041666666666666664,
+      "chat": 0.12037037037037039,
+      "cloze": 0.18055555555555555,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.041666666666666664,
+      "chat_exact": 0.12037037037037039,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.4444444444444444,
+      "chat": 0.7407407407407408,
+      "cloze": 0.9166666666666669,
+      "trusted": 0.08333333333333333,
+      "silent": 0.041666666666666664,
+      "acc_exact": 0.4444444444444444,
+      "chat_exact": 0.7314814814814815,
+      "trusted_exact": 0.08333333333333333
+     },
+     "trunc_head1": {
+      "acc": 0.0,
+      "chat": 0.0462962962962963,
+      "cloze": 0.38888888888888884,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.0462962962962963,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.7083333333333334,
+      "chat": 0.6574074074074074,
+      "cloze": 0.6944444444444445,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.7083333333333334,
+      "chat_exact": 0.6574074074074074,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.010416666666666666,
+     "failures_blind": 0.7013888888888888,
+     "failures_e2e": null
+    }
+   ]
+  },
+  "7b": {
+   "meta": {
+    "meta": true,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "quant": "4bit",
+    "n": 12,
+    "seed": 2026,
+    "fold_case": true,
+    "device": "cuda:0",
+    "layers": 28,
+    "kv_heads": 4,
+    "head_dim": 128,
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1"
+   },
+   "sizes": [
+    {
+     "records": 12,
+     "clean": {
+      "acc": 1.0,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.0,
+      "acc_exact": 0.6805555555555557,
+      "chat_exact": 0.6851851851851852,
+      "trusted_exact": 0.0
+     },
+     "n": 12,
+     "tokens": 254,
+     "t_read": 0.31849188249998406,
+     "t_chat": 0.6024811414999931,
+     "t_cloze": 0.2342306280002049,
+     "t_answer": 0.09818264749992522,
+     "check_over_read": 1.9644586768261632,
+     "cloze_over_read": 0.7458359808637844,
+     "chat_tokens": 234.0,
+     "cache_mb": 14.589269333333334,
+     "text_kb": 0.6695,
+     "misroute": {
+      "acc": 0.027777777777777776,
+      "chat": 0.06481481481481483,
+      "cloze": 0.09722222222222221,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.009259259259259259,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.7083333333333334,
+      "chat": 0.7037037037037037,
+      "cloze": 0.6666666666666666,
+      "trusted": 0.75,
+      "silent": 0.04166666666666666,
+      "acc_exact": 0.5972222222222222,
+      "chat_exact": 0.5185185185185185,
+      "trusted_exact": 0.08333333333333333
+     },
+     "trunc_head1": {
+      "acc": 1.0,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.0,
+      "acc_exact": 0.6805555555555557,
+      "chat_exact": 0.6851851851851852,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.9305555555555557,
+      "chat": 0.6666666666666666,
+      "cloze": 0.6944444444444445,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.6944444444444445,
+      "chat_exact": 0.4444444444444445,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.010416666666666664,
+     "failures_blind": 0.33333333333333326,
+     "failures_e2e": null
+    },
+    {
+     "records": 48,
+     "clean": {
+      "acc": 1.0,
+      "chat": 1.0,
+      "cloze": 0.9861111111111112,
+      "trusted": 1.0,
+      "silent": 0.0,
+      "acc_exact": 0.7777777777777778,
+      "chat_exact": 0.675925925925926,
+      "trusted_exact": 0.0
+     },
+     "n": 12,
+     "tokens": 784,
+     "t_read": 0.8429518794996511,
+     "t_chat": 0.705692563500179,
+     "t_cloze": 0.2657775920001768,
+     "t_answer": 0.10786874449968309,
+     "check_over_read": 0.8375951560710366,
+     "cloze_over_read": 0.3143384542475018,
+     "chat_tokens": 234.0,
+     "cache_mb": 44.98158933333334,
+     "text_kb": 2.1605833333333333,
+     "misroute": {
+      "acc": 0.08333333333333333,
+      "chat": 0.0925925925925926,
+      "cloze": 0.13888888888888887,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.013888888888888888,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.0,
+      "chat": 0.0,
+      "cloze": 0.06944444444444443,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "trunc_head1": {
+      "acc": 1.0,
+      "chat": 1.0,
+      "cloze": 0.9861111111111112,
+      "trusted": 1.0,
+      "silent": 0.0,
+      "acc_exact": 0.7777777777777778,
+      "chat_exact": 0.675925925925926,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.8194444444444443,
+      "chat": 0.6666666666666666,
+      "cloze": 0.75,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.5972222222222222,
+      "chat_exact": 0.4444444444444445,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.0,
+     "failures_blind": 0.5243055555555556,
+     "failures_e2e": null
+    },
+    {
+     "records": 96,
+     "clean": {
+      "acc": 0.9027777777777778,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.09722222222222221,
+      "acc_exact": 0.7916666666666669,
+      "chat_exact": 0.6851851851851852,
+      "trusted_exact": 0.0
+     },
+     "n": 12,
+     "tokens": 1489,
+     "t_read": 1.4662714394999057,
+     "t_chat": 0.7897899494996636,
+     "t_cloze": 0.3039081179999812,
+     "t_answer": 0.1165344985001866,
+     "check_over_read": 0.5400170032221838,
+     "cloze_over_read": 0.2068160969106107,
+     "chat_tokens": 234.0,
+     "cache_mb": 85.37565866666667,
+     "text_kb": 4.157333333333333,
+     "misroute": {
+      "acc": 0.09722222222222221,
+      "chat": 0.11111111111111112,
+      "cloze": 0.16666666666666666,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.041666666666666664,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.0,
+      "chat": 0.0,
+      "cloze": 0.013888888888888888,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.0,
+      "chat_exact": 0.0,
+      "trusted_exact": 0.0
+     },
+     "trunc_head1": {
+      "acc": 0.9166666666666666,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.08333333333333333,
+      "acc_exact": 0.8055555555555555,
+      "chat_exact": 0.6851851851851852,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.8194444444444445,
+      "chat": 0.6666666666666666,
+      "cloze": 0.6805555555555557,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.7083333333333334,
+      "chat_exact": 0.4444444444444445,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.020833333333333332,
+     "failures_blind": 0.5416666666666666,
+     "failures_e2e": null
+    },
+    {
+     "records": 192,
+     "clean": {
+      "acc": 0.9027777777777778,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.09722222222222221,
+      "acc_exact": 0.875,
+      "chat_exact": 0.7314814814814814,
+      "trusted_exact": 0.0
+     },
+     "n": 12,
+     "tokens": 2897,
+     "t_read": 3.0125569189999624,
+     "t_chat": 0.8176932344999841,
+     "t_cloze": 0.36788252850010394,
+     "t_answer": 0.12913259249990006,
+     "check_over_read": 0.2715789233531394,
+     "cloze_over_read": 0.122396510567777,
+     "chat_tokens": 234.0,
+     "cache_mb": 166.10645333333335,
+     "text_kb": 8.138333333333334,
+     "misroute": {
+      "acc": 0.027777777777777776,
+      "chat": 0.12037037037037039,
+      "cloze": 0.18055555555555555,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.027777777777777776,
+      "chat_exact": 0.018518518518518517,
+      "trusted_exact": 0.0
+     },
+     "quant_head4": {
+      "acc": 0.027777777777777776,
+      "chat": 0.027777777777777776,
+      "cloze": 0.027777777777777776,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.027777777777777776,
+      "chat_exact": 0.027777777777777776,
+      "trusted_exact": 0.0
+     },
+     "trunc_head1": {
+      "acc": 0.9166666666666666,
+      "chat": 1.0,
+      "cloze": 1.0,
+      "trusted": 1.0,
+      "silent": 0.08333333333333333,
+      "acc_exact": 0.888888888888889,
+      "chat_exact": 0.7314814814814814,
+      "trusted_exact": 0.0
+     },
+     "trunc_tail10": {
+      "acc": 0.8055555555555555,
+      "chat": 0.6666666666666666,
+      "cloze": 0.7222222222222222,
+      "trusted": 0.0,
+      "silent": 0.0,
+      "acc_exact": 0.7777777777777778,
+      "chat_exact": 0.4444444444444445,
+      "trusted_exact": 0.0
+     },
+     "failures_silent": 0.020833333333333332,
+     "failures_blind": 0.5555555555555556,
+     "failures_e2e": null
+    }
+   ]
+  }
+ },
  "quoted": {
   "Messages": 100,
   "Cal": 40,
@@ -10795,6 +11834,7 @@
   "HalfBlindAcc": "23.6",
   "HalfGap": "4.0",
   "HalfR": "0.99",
+  "HalfHurtN": 10,
   "HalfMisTrusted": "0",
   "HalfMisAcc": "11",
   "HalfNoiseAcc": "19",
@@ -10812,6 +11852,7 @@
   "ProseBlindAcc": "32.8",
   "ProseGap": "3.3",
   "ProseR": "1.00",
+  "ProseHurtN": 9,
   "ProseMisTrusted": "0",
   "ProseMisAcc": "7",
   "ProseNoiseAcc": "2",
@@ -10832,6 +11873,7 @@
   "BaseBlindAcc": "2.4",
   "BaseGap": "1.7",
   "BaseR": "nan",
+  "BaseHurtN": 0,
   "BaseMisTrusted": "100",
   "BaseMisAcc": "0",
   "BaseKiviFourAcc": "4",
@@ -10851,6 +11893,7 @@
   "CoderBlindAcc": "5.7",
   "CoderGap": "2.3",
   "CoderR": "1.00",
+  "CoderHurtN": 1,
   "CoderMisTrusted": "0",
   "CoderMisAcc": "6",
   "CoderKiviFourAcc": "10",
@@ -10870,6 +11913,7 @@
   "WFourBlindAcc": "35.6",
   "WFourGap": "3.1",
   "WFourR": "1.00",
+  "WFourHurtN": 2,
   "WFourMisTrusted": "0",
   "WFourMisAcc": "12",
   "WFourKiviFourAcc": "93",
@@ -10886,6 +11930,7 @@
   "QThreeBlindAcc": "43.7",
   "QThreeGap": "6.1",
   "QThreeR": "1.00",
+  "QThreeHurtN": 7,
   "QThreeMisTrusted": "0",
   "QThreeMisAcc": "9",
   "QThreeNoiseAcc": "84",
@@ -10903,6 +11948,7 @@
   "SmolBlindAcc": "32.2",
   "SmolGap": "7.7",
   "SmolR": "1.00",
+  "SmolHurtN": 7,
   "SmolMisTrusted": "0",
   "SmolMisAcc": "12",
   "SmolNoiseAcc": "56",
@@ -10920,6 +11966,7 @@
   "BFourteenBlindAcc": "74.2",
   "BFourteenGap": "1.4",
   "BFourteenR": "1.00",
+  "BFourteenHurtN": 5,
   "BFourteenMisTrusted": "0",
   "BFourteenMisAcc": "9",
   "BFourteenNoiseAcc": "99",
@@ -10989,6 +12036,7 @@
   "BThreeBlindAcc": "57.0",
   "BThreeGap": "2.9",
   "BThreeR": "1.00",
+  "BThreeHurtN": 6,
   "BThreeMisTrusted": "0",
   "BThreeMisAcc": "9",
   "BThreeNoiseAcc": "94",
@@ -11058,6 +12106,7 @@
   "BThreeQBlindAcc": "56.3",
   "BThreeQGap": "4.3",
   "BThreeQR": "1.00",
+  "BThreeQHurtN": 7,
   "BThreeQMisTrusted": "0",
   "BThreeQMisAcc": "9",
   "BThreeQNoiseAcc": "93",
@@ -11127,6 +12176,7 @@
   "BSevenBlindAcc": "67.3",
   "BSevenGap": "1.0",
   "BSevenR": "1.00",
+  "BSevenHurtN": 6,
   "BSevenMisTrusted": "0",
   "BSevenMisAcc": "8",
   "BSevenNoiseAcc": "93",
@@ -11186,16 +12236,18 @@
   "LargerTorch": "2.14.1",
   "LargerTransformers": "5.24.1",
   "LargerN": 4,
+  "LargerPooledN": 3,
   "LargerMessages": 30,
   "LargerTest": 20,
-  "LargerCleanLo": "92",
+  "LargerCal": 10,
+  "LargerCleanLo": "93",
   "LargerCleanHi": "99",
   "LargerBlindLo": "25.8",
-  "LargerBlindHi": "43.7",
+  "LargerBlindHi": "43.0",
   "LargerSilentLo": "1.5",
-  "LargerSilentHi": "2.6",
+  "LargerSilentHi": "2.3",
   "LargerSilentCarriedLo": "1.5",
-  "LargerSilentCarriedHi": "4.8",
+  "LargerSilentCarriedHi": "4.4",
   "LargerCleanTrustedCarriedLo": "100",
   "LargerCleanTrustedLo": "70",
   "LargerCleanCarriedPhrase": "every clean handoff passes",
@@ -11210,6 +12262,174 @@
   "CaseBlindFold": "55.1",
   "CaseCleanExact": "96.7",
   "CaseCleanFold": "98.3",
+  "ScThreeN": 12,
+  "ScThreeSizes": 4,
+  "ScThreeSmallTok": 254,
+  "ScThreeBigTok": 2897,
+  "ScThreeBigRecords": 192,
+  "ScThreeSmallRatio": "1.64",
+  "ScThreeBigRatio": "0.21",
+  "ScThreeSmallAcc": "94",
+  "ScThreeBigAcc": "81",
+  "ScThreeBigChat": "96",
+  "ScThreeBigTrusted": "100",
+  "ScThreeBigReadMs": "1360",
+  "ScThreeBigCheckMs": "278",
+  "ScThreeAccList": "94\\%, 94\\%, 90\\% and 81\\%",
+  "ScThreeTrustedList": "100\\%, 100\\%, 100\\% and 100\\%",
+  "ScThreeTokList": "254, 784, 1489 and 2897",
+  "ScThreeRatioList": "1.64, 0.59, 0.36 and 0.21",
+  "ScThreeMisTrustedHi": "0",
+  "ScThreeAccLo": "81",
+  "ScThreeAccHi": "94",
+  "ScThreeTrustedLo": "100",
+  "ScThreeSilentHi": "3.1",
+  "ScThreeBlindLo": "55.6",
+  "ScThreeBlindHi": "70.1",
+  "ScThreeBigSilent": "1.0",
+  "ScThreeBigBlind": "70.1",
+  "ScThreeMisAccLo": "3",
+  "ScThreeMisAccHi": "10",
+  "ScThreeMisTrLo": "0",
+  "ScThreeMisTrHi": "0",
+  "ScThreeMisSilentHi": "0.0",
+  "ScThreeQHeadAccLo": "44",
+  "ScThreeQHeadAccHi": "85",
+  "ScThreeQHeadTrLo": "8",
+  "ScThreeQHeadTrHi": "42",
+  "ScThreeQHeadSilentHi": "12.5",
+  "ScThreeFirstTokAccLo": "0",
+  "ScThreeFirstTokAccHi": "0",
+  "ScThreeFirstTokTrLo": "0",
+  "ScThreeFirstTokTrHi": "0",
+  "ScThreeFirstTokSilentHi": "0.0",
+  "ScThreeTailAccLo": "71",
+  "ScThreeTailAccHi": "90",
+  "ScThreeTailTrLo": "0",
+  "ScThreeTailTrHi": "0",
+  "ScThreeTailSilentHi": "0.0",
+  "ScSevenN": 12,
+  "ScSevenSizes": 4,
+  "ScSevenSmallTok": 254,
+  "ScSevenBigTok": 2897,
+  "ScSevenBigRecords": 192,
+  "ScSevenSmallRatio": "1.96",
+  "ScSevenBigRatio": "0.27",
+  "ScSevenSmallAcc": "100",
+  "ScSevenBigAcc": "90",
+  "ScSevenBigChat": "100",
+  "ScSevenBigTrusted": "100",
+  "ScSevenBigReadMs": "3013",
+  "ScSevenBigCheckMs": "818",
+  "ScSevenAccList": "100\\%, 100\\%, 90\\% and 90\\%",
+  "ScSevenTrustedList": "100\\%, 100\\%, 100\\% and 100\\%",
+  "ScSevenTokList": "254, 784, 1489 and 2897",
+  "ScSevenRatioList": "1.96, 0.84, 0.54 and 0.27",
+  "ScSevenMisTrustedHi": "0",
+  "ScSevenAccLo": "90",
+  "ScSevenAccHi": "100",
+  "ScSevenTrustedLo": "100",
+  "ScSevenSilentHi": "2.1",
+  "ScSevenBlindLo": "33.3",
+  "ScSevenBlindHi": "55.6",
+  "ScSevenBigSilent": "2.1",
+  "ScSevenBigBlind": "55.6",
+  "ScSevenMisAccLo": "3",
+  "ScSevenMisAccHi": "10",
+  "ScSevenMisTrLo": "0",
+  "ScSevenMisTrHi": "0",
+  "ScSevenMisSilentHi": "0.0",
+  "ScSevenQHeadAccLo": "0",
+  "ScSevenQHeadAccHi": "71",
+  "ScSevenQHeadTrLo": "0",
+  "ScSevenQHeadTrHi": "75",
+  "ScSevenQHeadSilentHi": "4.2",
+  "ScSevenFirstTokAccLo": "92",
+  "ScSevenFirstTokAccHi": "100",
+  "ScSevenFirstTokTrLo": "100",
+  "ScSevenFirstTokTrHi": "100",
+  "ScSevenFirstTokSilentHi": "8.3",
+  "ScSevenTailAccLo": "81",
+  "ScSevenTailAccHi": "93",
+  "ScSevenTailTrLo": "0",
+  "ScSevenTailTrHi": "0",
+  "ScSevenTailSilentHi": "0.0",
+  "ScFourteenN": 12,
+  "ScFourteenSizes": 4,
+  "ScFourteenSmallTok": 254,
+  "ScFourteenBigTok": 2897,
+  "ScFourteenBigRecords": 192,
+  "ScFourteenSmallRatio": "1.89",
+  "ScFourteenBigRatio": "0.33",
+  "ScFourteenSmallAcc": "94",
+  "ScFourteenBigAcc": "94",
+  "ScFourteenBigChat": "99",
+  "ScFourteenBigTrusted": "100",
+  "ScFourteenBigReadMs": "6045",
+  "ScFourteenBigCheckMs": "2014",
+  "ScFourteenAccList": "94\\%, 97\\%, 97\\% and 94\\%",
+  "ScFourteenTrustedList": "100\\%, 100\\%, 100\\% and 100\\%",
+  "ScFourteenTokList": "254, 784, 1489 and 2897",
+  "ScFourteenRatioList": "1.89, 0.79, 0.52 and 0.33",
+  "ScFourteenMisTrustedHi": "0",
+  "ScFourteenAccLo": "94",
+  "ScFourteenAccHi": "97",
+  "ScFourteenTrustedLo": "100",
+  "ScFourteenSilentHi": "6.6",
+  "ScFourteenBlindLo": "29.5",
+  "ScFourteenBlindHi": "35.1",
+  "ScFourteenBigSilent": "6.6",
+  "ScFourteenBigBlind": "35.1",
+  "ScFourteenMisAccLo": "3",
+  "ScFourteenMisAccHi": "6",
+  "ScFourteenMisTrLo": "0",
+  "ScFourteenMisTrHi": "0",
+  "ScFourteenMisSilentHi": "0.0",
+  "ScFourteenQHeadAccLo": "79",
+  "ScFourteenQHeadAccHi": "96",
+  "ScFourteenQHeadTrLo": "100",
+  "ScFourteenQHeadTrHi": "100",
+  "ScFourteenQHeadSilentHi": "20.8",
+  "ScFourteenFirstTokAccLo": "94",
+  "ScFourteenFirstTokAccHi": "99",
+  "ScFourteenFirstTokTrLo": "100",
+  "ScFourteenFirstTokTrHi": "100",
+  "ScFourteenFirstTokSilentHi": "5.6",
+  "ScFourteenTailAccLo": "82",
+  "ScFourteenTailAccHi": "90",
+  "ScFourteenTailTrLo": "0",
+  "ScFourteenTailTrHi": "0",
+  "ScFourteenTailSilentHi": "0.0",
+  "ScCommonRecords": 192,
+  "ScCommonTok": 2897,
+  "ScModels": 3,
+  "ScThreeCAcc": "81",
+  "ScThreeCRatio": "0.21",
+  "ScThreeCBlind": "70.1",
+  "ScThreeCSilent": "1.0",
+  "ScThreeCTrusted": "100",
+  "ScSevenCAcc": "90",
+  "ScSevenCRatio": "0.27",
+  "ScSevenCBlind": "55.6",
+  "ScSevenCSilent": "2.1",
+  "ScSevenCTrusted": "100",
+  "ScFourteenCAcc": "94",
+  "ScFourteenCRatio": "0.33",
+  "ScFourteenCBlind": "35.1",
+  "ScFourteenCSilent": "6.6",
+  "ScFourteenCTrusted": "100",
+  "ScCRatioLo": "0.21",
+  "ScCRatioHi": "0.33",
+  "ScCBlindLo": "35.1",
+  "ScCBlindHi": "70.1",
+  "ScCSilentLo": "1.0",
+  "ScCSilentHi": "6.6",
+  "ScCAccLo": "81",
+  "ScCAccHi": "94",
+  "ScCleanAll": "yes",
+  "ScCleanPhrase": "the check trusts every clean handoff of all three models at every length",
+  "ScCostPhrase": "At 2897 tokens the nine probes take 0.21 (3B), 0.27 (7B) and 0.33 (14B) of the time of reading the notes",
+  "ScFallPhrase": "from 70.1\\% to 1.0\\% (3B), from 55.6\\% to 2.1\\% (7B) and from 35.1\\% to 6.6\\% (14B)",
   "OthersN": 4,
   "OthersCleanLo": "57",
   "OthersCleanHi": "87",
@@ -11219,6 +12439,7 @@
   "OthersSilentHi": "26",
   "CoreSilent": "1.4",
   "CoreBlindSilent": "59.8",
+  "CoreHurtN": 10,
   "KSevenClean": "100",
   "KSevenSilent": "3.9",
   "KSevenEtoE": "93.8",

@@ -1,0 +1,20 @@
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{clean handoff} & \multicolumn{4}{c}{failed handoff: real right / trusted} & \multicolumn{2}{c}{wrong and trusted} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+model & records & tokens & \shortstack{real\\right} & trusted & \shortstack{wrong\\session} & \shortstack{naive\\4-bit} & \shortstack{first token\\lost} & \shortstack{last 10\%\\lost} & \shortstack{no\\check} & \shortstack{with\\check} & \shortstack{check /\\read} \\
+\midrule
+3B & 12 & 254 & 94 & 100 & 3 / 0 & 85 / 42 & 0 / 0 & 90 / 0 & 55.6 & 1.7 & 1.64 \\
+3B & 48 & 784 & 94 & 100 & 10 / 0 & 71 / 8 & 0 / 0 & 78 / 0 & 60.4 & 0.3 & 0.59 \\
+3B & 96 & 1489 & 90 & 100 & 8 / 0 & 61 / 33 & 0 / 0 & 81 / 0 & 62.5 & 3.1 & 0.36 \\
+3B & 192 & 2897 & 81 & 100 & 4 / 0 & 44 / 8 & 0 / 0 & 71 / 0 & 70.1 & 1.0 & 0.21 \\
+7B, 4-bit weights & 12 & 254 & 100 & 100 & 3 / 0 & 71 / 75 & 100 / 100 & 93 / 0 & 33.3 & 1.0 & 1.96 \\
+7B, 4-bit weights & 48 & 784 & 100 & 100 & 8 / 0 & 0 / 0 & 100 / 100 & 82 / 0 & 52.4 & 0.0 & 0.84 \\
+7B, 4-bit weights & 96 & 1489 & 90 & 100 & 10 / 0 & 0 / 0 & 92 / 100 & 82 / 0 & 54.2 & 2.1 & 0.54 \\
+7B, 4-bit weights & 192 & 2897 & 90 & 100 & 3 / 0 & 3 / 0 & 92 / 100 & 81 / 0 & 55.6 & 2.1 & 0.27 \\
+14B, 4-bit weights & 12 & 254 & 94 & 100 & 3 / 0 & 94 / 100 & 94 / 100 & 90 / 0 & 29.5 & 2.8 & 1.89 \\
+14B, 4-bit weights & 48 & 784 & 97 & 100 & 4 / 0 & 96 / 100 & 99 / 100 & 82 / 0 & 29.9 & 1.4 & 0.79 \\
+14B, 4-bit weights & 96 & 1489 & 97 & 100 & 6 / 0 & 92 / 100 & 97 / 100 & 88 / 0 & 29.5 & 2.8 & 0.52 \\
+14B, 4-bit weights & 192 & 2897 & 94 & 100 & 3 / 0 & 79 / 100 & 94 / 100 & 83 / 0 & 35.1 & 6.6 & 0.33 \\
+\bottomrule
+\end{tabular}

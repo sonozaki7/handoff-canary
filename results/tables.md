@@ -185,3 +185,22 @@ Each run sets its own pass mark on the first third of its messages (healthy hand
 | Qwen2.5-3B-Instruct, 4-bit weights | 97 | 98 | 92 | 92 | 9 | 9 | 2.6 | 2.6 |
 | Qwen2.5-7B-Instruct, 4-bit weights | 17 | 97 | 72 | 98 | 6 | 8 | 14.4 | 2.3 |
 | Qwen2.5-14B-Instruct, 4-bit weights | 17 | 100 | 72 | 99 | 5 | 8 | 20.6 | 1.5 |
+
+### Table 9. Longer notes on the larger models (pass mark of the main run; answers scored ignoring capital letters)
+
+For each failure: the share of real questions the receiver still gets right from that cache, and the share of those handoffs the check trusts. *wrong and trusted* is the share of all answers over the four failures. *check / read*: time of the nine question probes divided by the time for the receiver to read the notes itself.
+
+| model | records | tokens | clean: real right | clean: trusted | wrong session: real right | wrong session: trusted | naive 4-bit: real right | naive 4-bit: trusted | first token lost: real right | first token lost: trusted | last 10% lost: real right | last 10% lost: trusted | the four failures: wrong and trusted, no check | the four failures: wrong and trusted, with check | check / read |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen2.5-3B-Instruct | 12 | 254 | 94 | 100 | 3 | 0 | 85 | 42 | 0 | 0 | 90 | 0 | 55.6 | 1.7 | 1.64 |
+| Qwen2.5-3B-Instruct | 48 | 784 | 94 | 100 | 10 | 0 | 71 | 8 | 0 | 0 | 78 | 0 | 60.4 | 0.3 | 0.59 |
+| Qwen2.5-3B-Instruct | 96 | 1489 | 90 | 100 | 8 | 0 | 61 | 33 | 0 | 0 | 81 | 0 | 62.5 | 3.1 | 0.36 |
+| Qwen2.5-3B-Instruct | 192 | 2897 | 81 | 100 | 4 | 0 | 44 | 8 | 0 | 0 | 71 | 0 | 70.1 | 1.0 | 0.21 |
+| Qwen2.5-7B-Instruct, 4-bit weights | 12 | 254 | 100 | 100 | 3 | 0 | 71 | 75 | 100 | 100 | 93 | 0 | 33.3 | 1.0 | 1.96 |
+| Qwen2.5-7B-Instruct, 4-bit weights | 48 | 784 | 100 | 100 | 8 | 0 | 0 | 0 | 100 | 100 | 82 | 0 | 52.4 | 0.0 | 0.84 |
+| Qwen2.5-7B-Instruct, 4-bit weights | 96 | 1489 | 90 | 100 | 10 | 0 | 0 | 0 | 92 | 100 | 82 | 0 | 54.2 | 2.1 | 0.54 |
+| Qwen2.5-7B-Instruct, 4-bit weights | 192 | 2897 | 90 | 100 | 3 | 0 | 3 | 0 | 92 | 100 | 81 | 0 | 55.6 | 2.1 | 0.27 |
+| Qwen2.5-14B-Instruct, 4-bit weights | 12 | 254 | 94 | 100 | 3 | 0 | 94 | 100 | 94 | 100 | 90 | 0 | 29.5 | 2.8 | 1.89 |
+| Qwen2.5-14B-Instruct, 4-bit weights | 48 | 784 | 97 | 100 | 4 | 0 | 96 | 100 | 99 | 100 | 82 | 0 | 29.9 | 1.4 | 0.79 |
+| Qwen2.5-14B-Instruct, 4-bit weights | 96 | 1489 | 97 | 100 | 6 | 0 | 92 | 100 | 97 | 100 | 88 | 0 | 29.5 | 2.8 | 0.52 |
+| Qwen2.5-14B-Instruct, 4-bit weights | 192 | 2897 | 94 | 100 | 3 | 0 | 79 | 100 | 94 | 100 | 83 | 0 | 35.1 | 6.6 | 0.33 |

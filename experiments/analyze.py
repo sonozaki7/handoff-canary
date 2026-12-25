@@ -98,7 +98,11 @@ class Run:
         # two verdicts per answer: "ok" is an exact match, "okc" also accepts the same answer written with other
         # capital letters.  Older runs have only "ok".  ok / cok hold the verdict the analysis uses, ok_x / cok_x
         # always the exact match.
-        self.fold_case = all("okc" in x for r in rows.values() for part in ("pay", "canary", "donor") for x in r.get(part, []))
+        has = ["okc" in x for r in rows.values() for part in ("pay", "canary", "donor") for x in r.get(part, [])]
+        if any(has) and not all(has):
+            raise ValueError(f"{path}: some answers carry the second verdict (okc) and some do not; run this file again "
+                             "with one version of the code")
+        self.fold_case = all(has)
         key = "okc" if self.fold_case else "ok"
         self.ok = {cs: arr(cs, "pay", key) for cs in self.conds}
         self.ok_x = {cs: arr(cs, "pay", "ok") for cs in self.conds}
@@ -262,7 +266,8 @@ def analyse_main(run, n_cal):
         y = np.array([run.ok[cs].mean() for cs in core])
         out["core_subset"] = {"failures": gate_metrics(run, test, cf, rules["canary_chat"]),
                               "failures_blind": gate_metrics(run, test, cf, rules["blind"]),
-                              "tracking_chat_mean_abs_gap": float(np.abs(x - y).mean())}
+                              "tracking_chat_mean_abs_gap": float(np.abs(x - y).mean()),
+                              "hurt": [label(cs) for cs in cf if cs in hurt]}
 
     # ---- how much does the pass mark matter?  every "at least k of 9" rule on the test split
     sweep = {}
@@ -428,6 +433,7 @@ def analyse_small(run, k9):
     out["failures"] = gate_metrics(run, test, fail, own)
     out["failures_blind"] = gate_metrics(run, test, fail, blind)
     out["failures_carried"] = gate_metrics(run, test, fail, carried)
+    out["hurt"] = [label(cs) for cs in fail if run.ok[cs][cal].mean() < run.ok[clean][cal].mean() - 0.10]
     out["clean"] = gate_metrics(run, test, [clean], own)
     out["clean_carried"] = gate_metrics(run, test, [clean], carried)
     x = np.array([run.cok[cs][:, run.chat].mean() for cs in run.conds])
@@ -492,6 +498,8 @@ def analyse_scaling(path, k9):
             pay, chat, cloze = ("payc", "chatc", "clozec") if both else ("pay", "chat", "cloze")
             d[cond] = {"acc": float(np.mean([np.mean(r[pay]) for r in rs])), "chat": float(np.mean([r[chat] / 9 for r in rs])),
                        "cloze": float(np.mean([r[cloze] / 6 for r in rs])), "trusted": float(np.mean([r[chat] >= k9 for r in rs]))}
+            # share of all answers that are wrong although the handoff was trusted
+            d[cond]["silent"] = float(np.mean([(r[chat] >= k9) * (1 - np.mean(r[pay])) for r in rs]))
             if both:
                 d[cond].update({"acc_exact": float(np.mean([np.mean(r["pay"]) for r in rs])),
                                 "chat_exact": float(np.mean([r["chat"] / 9 for r in rs])),
@@ -506,6 +514,13 @@ def analyse_scaling(path, k9):
                 d["chat_tokens"] = float(np.mean([r["chat_tokens"] for r in rs]))
                 d["cache_mb"] = float(np.mean([r["bytes16"] for r in rs]) / 1e6)
                 d["text_kb"] = float(np.mean([r["text_bytes"] for r in rs]) / 1e3)
+        fails = [c for c in ("misroute", "quant_head4", "trunc_head1", "trunc_tail10") if c in d]
+        if fails and len({len([r for r in rows if r["size"] == size and r["cond"] == c]) for c in fails}) == 1:
+            # the failures pooled (the same number of messages each): wrong and trusted with the check, and wrong when
+            # every handoff is trusted
+            d["failures_silent"] = float(np.mean([d[c]["silent"] for c in fails]))
+            d["failures_blind"] = float(np.mean([1 - d[c]["acc"] for c in fails]))
+            d["failures_e2e"] = None    # needs the receiver reading the text itself, which these runs do not measure
         out["sizes"].append(d)
     return out
 

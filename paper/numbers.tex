@@ -172,6 +172,7 @@
 \newcommand{\nHalfBlindAcc}{23.6}
 \newcommand{\nHalfGap}{4.0}
 \newcommand{\nHalfR}{0.99}
+\newcommand{\nHalfHurtN}{10}
 \newcommand{\nHalfMisTrusted}{0}
 \newcommand{\nHalfMisAcc}{11}
 \newcommand{\nHalfNoiseAcc}{19}
@@ -189,6 +190,7 @@
 \newcommand{\nProseBlindAcc}{32.8}
 \newcommand{\nProseGap}{3.3}
 \newcommand{\nProseR}{1.00}
+\newcommand{\nProseHurtN}{9}
 \newcommand{\nProseMisTrusted}{0}
 \newcommand{\nProseMisAcc}{7}
 \newcommand{\nProseNoiseAcc}{2}
@@ -209,6 +211,7 @@
 \newcommand{\nBaseBlindAcc}{2.4}
 \newcommand{\nBaseGap}{1.7}
 \newcommand{\nBaseR}{nan}
+\newcommand{\nBaseHurtN}{0}
 \newcommand{\nBaseMisTrusted}{100}
 \newcommand{\nBaseMisAcc}{0}
 \newcommand{\nBaseKiviFourAcc}{4}
@@ -228,6 +231,7 @@
 \newcommand{\nCoderBlindAcc}{5.7}
 \newcommand{\nCoderGap}{2.3}
 \newcommand{\nCoderR}{1.00}
+\newcommand{\nCoderHurtN}{1}
 \newcommand{\nCoderMisTrusted}{0}
 \newcommand{\nCoderMisAcc}{6}
 \newcommand{\nCoderKiviFourAcc}{10}
@@ -247,6 +251,7 @@
 \newcommand{\nWFourBlindAcc}{35.6}
 \newcommand{\nWFourGap}{3.1}
 \newcommand{\nWFourR}{1.00}
+\newcommand{\nWFourHurtN}{2}
 \newcommand{\nWFourMisTrusted}{0}
 \newcommand{\nWFourMisAcc}{12}
 \newcommand{\nWFourKiviFourAcc}{93}
@@ -263,6 +268,7 @@
 \newcommand{\nQThreeBlindAcc}{43.7}
 \newcommand{\nQThreeGap}{6.1}
 \newcommand{\nQThreeR}{1.00}
+\newcommand{\nQThreeHurtN}{7}
 \newcommand{\nQThreeMisTrusted}{0}
 \newcommand{\nQThreeMisAcc}{9}
 \newcommand{\nQThreeNoiseAcc}{84}
@@ -280,6 +286,7 @@
 \newcommand{\nSmolBlindAcc}{32.2}
 \newcommand{\nSmolGap}{7.7}
 \newcommand{\nSmolR}{1.00}
+\newcommand{\nSmolHurtN}{7}
 \newcommand{\nSmolMisTrusted}{0}
 \newcommand{\nSmolMisAcc}{12}
 \newcommand{\nSmolNoiseAcc}{56}
@@ -297,6 +304,7 @@
 \newcommand{\nBFourteenBlindAcc}{74.2}
 \newcommand{\nBFourteenGap}{1.4}
 \newcommand{\nBFourteenR}{1.00}
+\newcommand{\nBFourteenHurtN}{5}
 \newcommand{\nBFourteenMisTrusted}{0}
 \newcommand{\nBFourteenMisAcc}{9}
 \newcommand{\nBFourteenNoiseAcc}{99}
@@ -366,6 +374,7 @@
 \newcommand{\nBThreeBlindAcc}{57.0}
 \newcommand{\nBThreeGap}{2.9}
 \newcommand{\nBThreeR}{1.00}
+\newcommand{\nBThreeHurtN}{6}
 \newcommand{\nBThreeMisTrusted}{0}
 \newcommand{\nBThreeMisAcc}{9}
 \newcommand{\nBThreeNoiseAcc}{94}
@@ -435,6 +444,7 @@
 \newcommand{\nBThreeQBlindAcc}{56.3}
 \newcommand{\nBThreeQGap}{4.3}
 \newcommand{\nBThreeQR}{1.00}
+\newcommand{\nBThreeQHurtN}{7}
 \newcommand{\nBThreeQMisTrusted}{0}
 \newcommand{\nBThreeQMisAcc}{9}
 \newcommand{\nBThreeQNoiseAcc}{93}
@@ -504,6 +514,7 @@
 \newcommand{\nBSevenBlindAcc}{67.3}
 \newcommand{\nBSevenGap}{1.0}
 \newcommand{\nBSevenR}{1.00}
+\newcommand{\nBSevenHurtN}{6}
 \newcommand{\nBSevenMisTrusted}{0}
 \newcommand{\nBSevenMisAcc}{8}
 \newcommand{\nBSevenNoiseAcc}{93}
@@ -563,16 +574,18 @@
 \newcommand{\nLargerTorch}{2.14.1}
 \newcommand{\nLargerTransformers}{5.24.1}
 \newcommand{\nLargerN}{4}
+\newcommand{\nLargerPooledN}{3}
 \newcommand{\nLargerMessages}{30}
 \newcommand{\nLargerTest}{20}
-\newcommand{\nLargerCleanLo}{92}
+\newcommand{\nLargerCal}{10}
+\newcommand{\nLargerCleanLo}{93}
 \newcommand{\nLargerCleanHi}{99}
 \newcommand{\nLargerBlindLo}{25.8}
-\newcommand{\nLargerBlindHi}{43.7}
+\newcommand{\nLargerBlindHi}{43.0}
 \newcommand{\nLargerSilentLo}{1.5}
-\newcommand{\nLargerSilentHi}{2.6}
+\newcommand{\nLargerSilentHi}{2.3}
 \newcommand{\nLargerSilentCarriedLo}{1.5}
-\newcommand{\nLargerSilentCarriedHi}{4.8}
+\newcommand{\nLargerSilentCarriedHi}{4.4}
 \newcommand{\nLargerCleanTrustedCarriedLo}{100}
 \newcommand{\nLargerCleanTrustedLo}{70}
 \newcommand{\nLargerCleanCarriedPhrase}{every clean handoff passes}
@@ -587,6 +600,174 @@
 \newcommand{\nCaseBlindFold}{55.1}
 \newcommand{\nCaseCleanExact}{96.7}
 \newcommand{\nCaseCleanFold}{98.3}
+\newcommand{\nScThreeN}{12}
+\newcommand{\nScThreeSizes}{4}
+\newcommand{\nScThreeSmallTok}{254}
+\newcommand{\nScThreeBigTok}{2897}
+\newcommand{\nScThreeBigRecords}{192}
+\newcommand{\nScThreeSmallRatio}{1.64}
+\newcommand{\nScThreeBigRatio}{0.21}
+\newcommand{\nScThreeSmallAcc}{94}
+\newcommand{\nScThreeBigAcc}{81}
+\newcommand{\nScThreeBigChat}{96}
+\newcommand{\nScThreeBigTrusted}{100}
+\newcommand{\nScThreeBigReadMs}{1360}
+\newcommand{\nScThreeBigCheckMs}{278}
+\newcommand{\nScThreeAccList}{94\%, 94\%, 90\% and 81\%}
+\newcommand{\nScThreeTrustedList}{100\%, 100\%, 100\% and 100\%}
+\newcommand{\nScThreeTokList}{254, 784, 1489 and 2897}
+\newcommand{\nScThreeRatioList}{1.64, 0.59, 0.36 and 0.21}
+\newcommand{\nScThreeMisTrustedHi}{0}
+\newcommand{\nScThreeAccLo}{81}
+\newcommand{\nScThreeAccHi}{94}
+\newcommand{\nScThreeTrustedLo}{100}
+\newcommand{\nScThreeSilentHi}{3.1}
+\newcommand{\nScThreeBlindLo}{55.6}
+\newcommand{\nScThreeBlindHi}{70.1}
+\newcommand{\nScThreeBigSilent}{1.0}
+\newcommand{\nScThreeBigBlind}{70.1}
+\newcommand{\nScThreeMisAccLo}{3}
+\newcommand{\nScThreeMisAccHi}{10}
+\newcommand{\nScThreeMisTrLo}{0}
+\newcommand{\nScThreeMisTrHi}{0}
+\newcommand{\nScThreeMisSilentHi}{0.0}
+\newcommand{\nScThreeQHeadAccLo}{44}
+\newcommand{\nScThreeQHeadAccHi}{85}
+\newcommand{\nScThreeQHeadTrLo}{8}
+\newcommand{\nScThreeQHeadTrHi}{42}
+\newcommand{\nScThreeQHeadSilentHi}{12.5}
+\newcommand{\nScThreeFirstTokAccLo}{0}
+\newcommand{\nScThreeFirstTokAccHi}{0}
+\newcommand{\nScThreeFirstTokTrLo}{0}
+\newcommand{\nScThreeFirstTokTrHi}{0}
+\newcommand{\nScThreeFirstTokSilentHi}{0.0}
+\newcommand{\nScThreeTailAccLo}{71}
+\newcommand{\nScThreeTailAccHi}{90}
+\newcommand{\nScThreeTailTrLo}{0}
+\newcommand{\nScThreeTailTrHi}{0}
+\newcommand{\nScThreeTailSilentHi}{0.0}
+\newcommand{\nScSevenN}{12}
+\newcommand{\nScSevenSizes}{4}
+\newcommand{\nScSevenSmallTok}{254}
+\newcommand{\nScSevenBigTok}{2897}
+\newcommand{\nScSevenBigRecords}{192}
+\newcommand{\nScSevenSmallRatio}{1.96}
+\newcommand{\nScSevenBigRatio}{0.27}
+\newcommand{\nScSevenSmallAcc}{100}
+\newcommand{\nScSevenBigAcc}{90}
+\newcommand{\nScSevenBigChat}{100}
+\newcommand{\nScSevenBigTrusted}{100}
+\newcommand{\nScSevenBigReadMs}{3013}
+\newcommand{\nScSevenBigCheckMs}{818}
+\newcommand{\nScSevenAccList}{100\%, 100\%, 90\% and 90\%}
+\newcommand{\nScSevenTrustedList}{100\%, 100\%, 100\% and 100\%}
+\newcommand{\nScSevenTokList}{254, 784, 1489 and 2897}
+\newcommand{\nScSevenRatioList}{1.96, 0.84, 0.54 and 0.27}
+\newcommand{\nScSevenMisTrustedHi}{0}
+\newcommand{\nScSevenAccLo}{90}
+\newcommand{\nScSevenAccHi}{100}
+\newcommand{\nScSevenTrustedLo}{100}
+\newcommand{\nScSevenSilentHi}{2.1}
+\newcommand{\nScSevenBlindLo}{33.3}
+\newcommand{\nScSevenBlindHi}{55.6}
+\newcommand{\nScSevenBigSilent}{2.1}
+\newcommand{\nScSevenBigBlind}{55.6}
+\newcommand{\nScSevenMisAccLo}{3}
+\newcommand{\nScSevenMisAccHi}{10}
+\newcommand{\nScSevenMisTrLo}{0}
+\newcommand{\nScSevenMisTrHi}{0}
+\newcommand{\nScSevenMisSilentHi}{0.0}
+\newcommand{\nScSevenQHeadAccLo}{0}
+\newcommand{\nScSevenQHeadAccHi}{71}
+\newcommand{\nScSevenQHeadTrLo}{0}
+\newcommand{\nScSevenQHeadTrHi}{75}
+\newcommand{\nScSevenQHeadSilentHi}{4.2}
+\newcommand{\nScSevenFirstTokAccLo}{92}
+\newcommand{\nScSevenFirstTokAccHi}{100}
+\newcommand{\nScSevenFirstTokTrLo}{100}
+\newcommand{\nScSevenFirstTokTrHi}{100}
+\newcommand{\nScSevenFirstTokSilentHi}{8.3}
+\newcommand{\nScSevenTailAccLo}{81}
+\newcommand{\nScSevenTailAccHi}{93}
+\newcommand{\nScSevenTailTrLo}{0}
+\newcommand{\nScSevenTailTrHi}{0}
+\newcommand{\nScSevenTailSilentHi}{0.0}
+\newcommand{\nScFourteenN}{12}
+\newcommand{\nScFourteenSizes}{4}
+\newcommand{\nScFourteenSmallTok}{254}
+\newcommand{\nScFourteenBigTok}{2897}
+\newcommand{\nScFourteenBigRecords}{192}
+\newcommand{\nScFourteenSmallRatio}{1.89}
+\newcommand{\nScFourteenBigRatio}{0.33}
+\newcommand{\nScFourteenSmallAcc}{94}
+\newcommand{\nScFourteenBigAcc}{94}
+\newcommand{\nScFourteenBigChat}{99}
+\newcommand{\nScFourteenBigTrusted}{100}
+\newcommand{\nScFourteenBigReadMs}{6045}
+\newcommand{\nScFourteenBigCheckMs}{2014}
+\newcommand{\nScFourteenAccList}{94\%, 97\%, 97\% and 94\%}
+\newcommand{\nScFourteenTrustedList}{100\%, 100\%, 100\% and 100\%}
+\newcommand{\nScFourteenTokList}{254, 784, 1489 and 2897}
+\newcommand{\nScFourteenRatioList}{1.89, 0.79, 0.52 and 0.33}
+\newcommand{\nScFourteenMisTrustedHi}{0}
+\newcommand{\nScFourteenAccLo}{94}
+\newcommand{\nScFourteenAccHi}{97}
+\newcommand{\nScFourteenTrustedLo}{100}
+\newcommand{\nScFourteenSilentHi}{6.6}
+\newcommand{\nScFourteenBlindLo}{29.5}
+\newcommand{\nScFourteenBlindHi}{35.1}
+\newcommand{\nScFourteenBigSilent}{6.6}
+\newcommand{\nScFourteenBigBlind}{35.1}
+\newcommand{\nScFourteenMisAccLo}{3}
+\newcommand{\nScFourteenMisAccHi}{6}
+\newcommand{\nScFourteenMisTrLo}{0}
+\newcommand{\nScFourteenMisTrHi}{0}
+\newcommand{\nScFourteenMisSilentHi}{0.0}
+\newcommand{\nScFourteenQHeadAccLo}{79}
+\newcommand{\nScFourteenQHeadAccHi}{96}
+\newcommand{\nScFourteenQHeadTrLo}{100}
+\newcommand{\nScFourteenQHeadTrHi}{100}
+\newcommand{\nScFourteenQHeadSilentHi}{20.8}
+\newcommand{\nScFourteenFirstTokAccLo}{94}
+\newcommand{\nScFourteenFirstTokAccHi}{99}
+\newcommand{\nScFourteenFirstTokTrLo}{100}
+\newcommand{\nScFourteenFirstTokTrHi}{100}
+\newcommand{\nScFourteenFirstTokSilentHi}{5.6}
+\newcommand{\nScFourteenTailAccLo}{82}
+\newcommand{\nScFourteenTailAccHi}{90}
+\newcommand{\nScFourteenTailTrLo}{0}
+\newcommand{\nScFourteenTailTrHi}{0}
+\newcommand{\nScFourteenTailSilentHi}{0.0}
+\newcommand{\nScCommonRecords}{192}
+\newcommand{\nScCommonTok}{2897}
+\newcommand{\nScModels}{3}
+\newcommand{\nScThreeCAcc}{81}
+\newcommand{\nScThreeCRatio}{0.21}
+\newcommand{\nScThreeCBlind}{70.1}
+\newcommand{\nScThreeCSilent}{1.0}
+\newcommand{\nScThreeCTrusted}{100}
+\newcommand{\nScSevenCAcc}{90}
+\newcommand{\nScSevenCRatio}{0.27}
+\newcommand{\nScSevenCBlind}{55.6}
+\newcommand{\nScSevenCSilent}{2.1}
+\newcommand{\nScSevenCTrusted}{100}
+\newcommand{\nScFourteenCAcc}{94}
+\newcommand{\nScFourteenCRatio}{0.33}
+\newcommand{\nScFourteenCBlind}{35.1}
+\newcommand{\nScFourteenCSilent}{6.6}
+\newcommand{\nScFourteenCTrusted}{100}
+\newcommand{\nScCRatioLo}{0.21}
+\newcommand{\nScCRatioHi}{0.33}
+\newcommand{\nScCBlindLo}{35.1}
+\newcommand{\nScCBlindHi}{70.1}
+\newcommand{\nScCSilentLo}{1.0}
+\newcommand{\nScCSilentHi}{6.6}
+\newcommand{\nScCAccLo}{81}
+\newcommand{\nScCAccHi}{94}
+\newcommand{\nScCleanAll}{yes}
+\newcommand{\nScCleanPhrase}{the check trusts every clean handoff of all three models at every length}
+\newcommand{\nScCostPhrase}{At 2897 tokens the nine probes take 0.21 (3B), 0.27 (7B) and 0.33 (14B) of the time of reading the notes}
+\newcommand{\nScFallPhrase}{from 70.1\% to 1.0\% (3B), from 55.6\% to 2.1\% (7B) and from 35.1\% to 6.6\% (14B)}
 \newcommand{\nOthersN}{4}
 \newcommand{\nOthersCleanLo}{57}
 \newcommand{\nOthersCleanHi}{87}
@@ -596,6 +777,7 @@
 \newcommand{\nOthersSilentHi}{26}
 \newcommand{\nCoreSilent}{1.4}
 \newcommand{\nCoreBlindSilent}{59.8}
+\newcommand{\nCoreHurtN}{10}
 \newcommand{\nKSevenClean}{100}
 \newcommand{\nKSevenSilent}{3.9}
 \newcommand{\nKSevenEtoE}{93.8}
