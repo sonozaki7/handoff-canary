@@ -36,6 +36,8 @@ Report (PDF): [paper/handoff_canary.pdf](paper/handoff_canary.pdf) · every numb
 - **"Numerically close" is not enough.** A memory with cosine similarity 0.9995 to the original answers 11% of real questions (noise); one at 0.9949 answers 96% (careful 4-bit compression).
 - **An intact memory can still be unreadable.** A fine-tuned sibling of the sender (Qwen2.5-Coder) answers 11% of real questions from the sender's memory and 98% from the text. A checksum would accept that handoff; the canaries reject it.
 - **It carries over to a newer model.** Qwen3-1.7B, over eleven kinds of failure: wrong and trusted answers fall from 56.3% to 6.1%.
+- **It holds on larger models.** Qwen2.5-Instruct with 3, 7 and 14 billion parameters, 30 messages each, over the same eleven kinds of failure (run on a free Colab GPU; the 7B and 14B models with 4-bit weights). With the pass mark of the small model used as it is, wrong and trusted answers fall from 43.0% to 4.4% (3B), from 32.7% to 2.3% (7B) and from 25.8% to 1.5% (14B); the small model on the same eleven kinds: 59.8% to 1.4%. Every clean handoff still passes. Larger models shrug off some kinds of damage that ruin the small one, and the check then simply lets those handoffs through. A memory from the wrong session still fools every size: the 7B and 14B models return the other session's code in 100% and 98% of look-ups.
+- **How answers are compared matters too.** The larger models write one-word answers with a capital letter ("Amber" for "amber"). Scored by exact match, the 7B model seemed to get 17% of status questions right; ignoring capital letters it gets 97%. Since version 0.2.0 the check ignores capital letters, and every answer is recorded both ways. The results for the small models are exact-match, as first published; a second run of the small model, scored both ways, changes little (wrong and trusted with the check: 1.8% by exact match, 1.5% ignoring capital letters).
 - **It is only as sharp as the receiver is reliable.** Where the receiver struggles with the task even on a perfect handoff (the same model with notes written as prose: 82% right; Qwen2.5-0.5B: 65%; SmolLM2-1.7B: 57%), the pass mark has to be lower and more errors get through: 11.8%, 19.9% and 26.2% of answers are wrong and trusted, against 67.2%, 76.4% and 67.8% with no check.
 - **The price.** Three canaries among twelve records change the accuracy of a clean handoff from 97.2% to 96.5% for this small model (-0.7 points, 95% interval -2.2 to +0.8). The check is nine short questions: for 254-token notes it takes 1.28 times as long as reading the notes again, for 2897-token notes 0.15 times. But at that length this small model answers only 60% of real questions even from a perfect handoff, so these experiments do not yet show a case where the check is both cheap and useful.
 
@@ -64,7 +66,7 @@ AIエージェント同士は、文章の代わりに「作業メモリ」（KV�
 
 handoff-canary は、そのための小さな確認の仕組みです。送り手は、受け手があらかじめ答えを知っている記録（カナリア）を数件まぜてから読みます。受け手は本番の質問をする前に、本番と同じ聞き方でカナリアについて質問します。正しく答えられればメモリを使い、答えられなければ文章を読み直します。追加の学習も、モデルの変更も、元のメモリとの比較も要りません。
 
-Qwen2.5-1.5B-Instruct での実験（100メッセージ × 27条件）では、引き継ぎに失敗したときに気づかれないまま信用される誤答が、全回答の 46.3% から 2.1% に減りました。受け手のモデル自体がこの課題を苦手とする場合は、効果が小さくなります。小さなモデルと単純な検索課題での結果であり、限界は下の「Limits」と報告書にまとめています。
+Qwen2.5-1.5B-Instruct での実験（100メッセージ × 27条件）では、引き継ぎに失敗したときに気づかれないまま信用される誤答が、全回答の 46.3% から 2.1% に減りました。受け手のモデル自体がこの課題を苦手とする場合は、効果が小さくなります。より大きなモデル（Qwen2.5-Instruct の 3B・7B・14B、各30メッセージ）でも同じ傾向で、25.8〜43.7% から 1.5〜4.8% に減りました。単純な検索課題での結果であり、限界は下の「Limits」と報告書にまとめています。
 <!-- results:end -->
 
 ## Try it
@@ -153,14 +155,16 @@ it is valid. The report's related-work section has the details and the reference
 
 ## Limits
 
-- **Small models.** The largest has 1.7 billion parameters.
+- **Model size.** The main run uses a model with 1.5 billion parameters. The larger ones (3, 7 and 14 billion,
+  all from one family) were run on 30 messages each and eleven kinds of failure, and the two largest only with
+  4-bit weights.
 - **One synthetic task.** Every real question is a look-up in short structured notes. No reasoning,
   summarizing or tool use.
 - **The test questions resemble the real questions.** That is the method, and also why it tracks so well here.
 - **Weak receivers.** The check is only as sharp as the receiver is reliable on healthy handoffs. A model that
   often fails the task anyway needs a lenient pass mark, and then more errors get through.
 - **Same architecture on both sides.** No translation between different model architectures.
-- **Simulated faults** on one laptop, not failures observed in a real serving system.
+- **Simulated faults** on one laptop and one cloud GPU, not failures observed in a real serving system.
 - **Cost.** For short messages the check costs more than reading the text again. It gets cheap for long ones, but
   at that length the small model tested here is no longer reliable, so a case where the check is both cheap and
   useful is not shown yet.
@@ -172,10 +176,14 @@ it is valid. The report's related-work section has the details and the reference
 pip install -e ".[experiments,test]"
 pytest                                    # engine against the framework, on tiny random models (seconds)
 python experiments/validate_engine.py Qwen/Qwen2.5-1.5B-Instruct
-bash experiments/run_all.sh               # every run (about 3 hours on an Apple M2)
+bash experiments/run_all.sh               # every run on the small models (about 3 hours on an Apple M2)
+bash experiments/run_larger.sh            # the 3B, 7B and 14B models (two to three hours on one 16 GB GPU)
 python experiments/analyze.py             # every number, table and figure, from results/*.jsonl
 bash paper/build.sh                       # the report (needs tectonic)
 ```
+
+The larger models need a CUDA GPU with 16 GB of memory. The free T4 on Google Colab is enough:
+open [`notebooks/larger_models_colab.ipynb`](notebooks/larger_models_colab.ipynb) there and choose *Run all*.
 
 The raw records of every answer in every condition are in [`results/`](results) as JSON lines, so the analysis
 can be rerun, or redone differently, without running any model. Two runs were planned longer and stopped early
@@ -189,6 +197,7 @@ reproduces the files as published.
 | `handoff_canary/channel.py` | the things that can go wrong: quantization, noise, lost layers, lost tokens |
 | `handoff_canary/messages.py` | the test messages (fresh random records for every message) |
 | `experiments/` | the runs, the analysis, the tables and figures |
+| `notebooks/` | the larger-model runs as a Colab notebook |
 | `results/` | raw records, `summary.json`, `tables.md` |
 | `paper/` | the report, its source and figures |
 

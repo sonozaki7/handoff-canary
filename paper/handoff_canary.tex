@@ -36,8 +36,8 @@ in the same form as its real questions; if the answers are wrong, it asks for th
 training, no reference copy of the cache, and no change to the model or to the transport.
 
 We test it on \nMessages{} messages under \nConds{} cache conditions (wrong session, quantization, noise, missing
-layers, lost tokens) with Qwen2.5-1.5B-Instruct, and more briefly on three other models, two other receivers,
-prose notes and longer notes. (1)~The share of canary probes passed tracks the share of real questions answered
+layers, lost tokens) with Qwen2.5-1.5B-Instruct, and more briefly on three other small models, three larger ones
+(up to 14 billion parameters), two other receivers, prose notes and longer notes. (1)~The share of canary probes passed tracks the share of real questions answered
 correctly across conditions (Pearson $r=\nTrackChatR$, mean gap \nTrackChatGap{} points). (2)~Used as a gate with a
 text fallback, the check cuts answers that are wrong \emph{and} trusted from \nBlindSilent\% to \nCanarySilent\% of all
 answers on failed handoffs, and still trusts \nCleanTrusted\% of clean ones. (3)~When the cache of another session
@@ -47,10 +47,14 @@ probes pass at \nQHeadCloze\% on a cache that answers \nQHeadAcc\% of real quest
 original cache says little (cosine \nNoiseCos{} at \nNoiseAcc\% accuracy). (5)~The check is only as sharp as the
 receiver is reliable: in \nOthersN{} other settings, where the receiver answers \nOthersCleanLo--\nOthersCleanHi\% of
 real questions on a clean handoff, wrong and trusted answers fall from \nOthersBlindLo--\nOthersBlindHi\% to
-\nOthersSilentLo--\nOthersSilentHi\%. (6)~The check costs nine short questions. That is more than re-reading for
+\nOthersSilentLo--\nOthersSilentHi\%. (6)~On Qwen2.5-Instruct with 3, 7 and 14 billion parameters the pass mark of the
+small model, used unchanged, cuts wrong and trusted answers from \nLargerBlindLo--\nLargerBlindHi\% to
+\nLargerSilentCarriedLo--\nLargerSilentCarriedHi\%; the larger models tolerate some faults that ruin the small one,
+and are misled by another session's cache just the same. (7)~The check costs nine short questions. That is more than re-reading for
 short notes and \nScaleBigRatio{} of it at \nScaleBigTok{} tokens, a length at which our small model is itself no longer
-reliable, so we do not show a setting where the check is both cheap and useful. The experiments are small: models up to
-1.7 billion parameters, synthetic look-up questions, one laptop. Code, data and every per-answer record are public.
+reliable, so we do not show a setting where the check is both cheap and useful. The experiments are small: one main
+model with 1.5 billion parameters, short runs on the others, synthetic look-up questions. Code, data and every
+per-answer record are public.
 \end{abstract}
 
 \section{Introduction}
@@ -96,8 +100,8 @@ exposes a receiver that cannot read a cache whose bytes are intact, for example 
 and the check protects less where the receiver is unreliable even on clean handoffs.
 \end{itemize}
 
-The scope is deliberately narrow. The models are small, the task is synthetic look-up, and the sender and receiver
-share one architecture. The check is a reliability tool for honest but faulty channels, not a defence against a
+The scope is deliberately narrow. The main model is small and the larger ones are tested only briefly, the task is
+synthetic look-up, and the sender and receiver share one architecture. The check is a reliability tool for honest but faulty channels, not a defence against a
 sender who wants to deceive. Section~\ref{sec:limits} lists the limits in full.
 
 \section{The check}\label{sec:check}
@@ -116,7 +120,9 @@ before it reads: one at the start, one in the middle and one at the end.
 \paragraph{Probes.} For each canary and for each kind of question the receiver is about to ask, the receiver builds
 one probe: a question written with exactly the template of a real question, whose correct answer it knows. All probes
 are scored in one batched forward pass from $C'$. A probe passes when every token of the known answer is the
-receiver's top choice, which is the same as an exact match under greedy decoding.
+receiver's top choice, which is the same as an exact match under greedy decoding. From version 0.2.0 the released
+code also accepts an answer that differs from the known one only in capital letters; Section~\ref{sec:larger}
+explains why.
 
 \paragraph{Decision and fallback.} The receiver trusts the cache when at least $k$ of the $n$ probes pass. $k$ is
 chosen from clean handoffs only, as the strictest value that still lets 95\% of them through; no example of a failure
@@ -142,7 +148,8 @@ Qwen2.5-Coder-1.5B-Instruct and a copy of the main model with weights rounded to
 explicit forward pass over the models' own weights that exposes the cache as plain tensors. It reproduces the
 framework's own forward pass: on a test prompt the top choice agrees at 100\% of positions (99.6\% for Qwen3-1.7B)
 and logits differ by at most 0.35 in half precision; on small random models in single precision the difference is
-below $10^{-4}$ (unit tests in the repository).
+below $10^{-4}$ (unit tests in the repository). Section~\ref{sec:larger} adds Qwen2.5-Instruct with 3, 7 and 14
+billion parameters, run on one 16\,GB GPU.
 
 \paragraph{Messages.} Each message is a set of private notes: twelve records of the form
 ``\texttt{- Varnix: access code K4P7, status amber.}''. Names are invented, codes are four random characters and
@@ -177,7 +184,8 @@ All thresholds are set on the clean handoffs of a calibration split (the first \
 share of clean handoffs passes each rule. Everything below that depends on a threshold is reported on the remaining
 \nTest{} messages. Intervals are 95\% bootstrap intervals over messages.
 
-\paragraph{Measures.} A real answer is correct when it matches exactly. For a rule we report the share of handoffs it
+\paragraph{Measures.} A real answer is correct when it matches exactly (the larger models of
+Section~\ref{sec:larger} are also scored ignoring capital letters). For a rule we report the share of handoffs it
 trusts; the share of all answers that are wrong \emph{and} come from a trusted handoff (errors that get through
 silently); and the accuracy when untrusted handoffs fall back to text, where the fallback answer is what the
 receiver gives when it reads the text itself. In the main run the receiver is the sender itself: reading the text
@@ -402,6 +410,92 @@ the main model (\nNoiseAcc\% of real questions right), leaves Qwen3-1.7B and Smo
 and \nSmolNoiseAcc\%, against \nQThreeClean\% and \nSmolClean\% on a clean handoff). Tolerance to damage differs between
 models, which is one more reason to test the receiver and not the channel.
 
+\subsection{Larger models}\label{sec:larger}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_larger.tex}}
+\caption{Larger models of the same family, same model on both sides, the twelve conditions of
+Table~\ref{tab:models}. The first row is the main run restricted to these conditions (scored by exact match; the
+other rows ignore capital letters, see the text). Columns as in Table~\ref{tab:models}. The two columns under
+\emph{pass mark of the main run} use \nK{} of 9 in place of the run's own pass mark.}
+\label{tab:larger}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\input{tab_scoring.tex}}
+\caption{Two ways of scoring an answer: exact match, and the same ignoring capital letters. The first four columns
+are for clean handoffs. The pass mark is set again under each way of scoring, and \emph{wrong and trusted} is the
+share of all answers on the eleven failures that are wrong and trusted with that pass mark.}
+\label{tab:scoring}
+\end{table}
+
+All models so far have at most 1.7 billion parameters. To see whether size changes the picture, we repeated the
+twelve conditions of Table~\ref{tab:models} on Qwen2.5-Instruct with 3, 7 and 14 billion parameters,
+\nLargerMessages{} messages each, on one 16\,GB GPU. The 7B and 14B models do not fit on that GPU in half precision,
+so their weights are loaded in 4 bits (NF4 quantization as implemented in bitsandbytes). Sender and receiver share
+those weights, and the cache is still handed over in half precision. The 3B model is run both ways, to see what 4-bit
+weights change by themselves. The engine reproduces the framework's forward pass on each of these models (the top
+choice agrees at every position of the test prompt). Continuing from a relayed cache and reading the same text in one
+pass give logits that differ by at most 0.31 (3B), 0.21 (7B) and 0.14 (14B), as for the small models. For the 3B
+model with 4-bit weights the difference is 0.90, above the limit of 0.5 that our validation script allows; its row is
+shown for comparison and carries less weight.
+
+\textbf{A scoring problem, found on the way.} By exact match the 7B model seemed to fail the task: \nBSevenCleanExact\%
+of real questions right on a clean handoff. The cause was the scoring, not the model. Asked for a status in one word,
+the larger models write it with a capital letter (``Amber'' where the notes say ``amber''), and an exact match counts
+that as wrong: \nBSevenCleanStatusExact\% of status questions are right by exact match and \nBSevenCleanStatus\% when
+capital letters are ignored. From version 0.2.0 every answer is therefore scored both ways, the check in the released
+code accepts an answer that differs only in capital letters, and the larger models are reported with the second way
+of scoring; Table~\ref{tab:scoring} gives both. The runs of the earlier sections were scored by exact match and were
+not scored again. To see how much that matters for the main model we ran its twelve conditions a second time
+(\nCaseN{} messages) with both ways of scoring: \nCaseAnswersDiffer{} of \nCaseAnswers{} answers differ, all of them
+answers to status questions, and wrong and trusted answers fall from \nCaseBlindExact\% to \nCaseSilentExact\% by
+exact match and from \nCaseBlindFold\% to \nCaseSilentFold\% when capital letters are ignored. For the small model
+the conclusion does not depend on the choice. For the larger ones it does, and that is a lesson of its own: a
+known-answer check is only as good as the way its answers are compared.
+
+\textbf{Results} (Table~\ref{tab:larger}). On a clean handoff the larger models answer
+\nLargerCleanLo--\nLargerCleanHi\% of real questions. With no check, \nLargerBlindLo--\nLargerBlindHi\% of all
+answers on the eleven failures are wrong and trusted. With the check and a fallback to text, and each run's own pass
+mark, \nLargerSilentLo--\nLargerSilentHi\% are. A pass mark set on ten messages is rough: for the 3B model in half
+precision it comes out as \nBThreeK{} of 9, and \nBThreeCleanTrusted\% of the clean handoffs of the other twenty
+messages then pass. A simpler rule does about as well. With the pass mark of the main run (\nK{} of 9), carried
+over without looking at the new model, \nLargerSilentCarriedLo--\nLargerSilentCarriedHi\% of answers are wrong and
+trusted, and \nLargerCleanCarriedPhrase.
+
+\emph{Larger models tolerate more damage, and the check follows.} Losing the first token ruins a handoff for the 1.5B
+and 3B models (\nFirstTokAcc\% and \nBThreeFirstTokAcc\% of real questions right) and does nothing to the 7B and 14B
+models (\nBSevenFirstTokAcc\% and \nBFourteenFirstTokAcc\%). Noise at 3\% of the standard deviation leaves
+\nNoiseAcc\% of real questions right for the 1.5B model and \nBThreeNoiseAcc\%, \nBSevenNoiseAcc\% and
+\nBFourteenNoiseAcc\% for the three larger ones. Tolerance does not simply grow with size: naive 4-bit compression of
+the cache with one scale per head leaves \nQHeadAcc\%, \nBThreeQHeadAcc\%, \nBSevenQHeadAcc\% and
+\nBFourteenQHeadAcc\% in order of size. Overall fewer of the eleven failures still hurt as the model grows, which is
+why fewer answers are wrong without a check. The check needs no list of which fault is dangerous for which model. Where the receiver can
+still read the cache its probes pass and the handoff is trusted (\nBFourteenFirstTokTrusted\% of the 14B model's
+handoffs with the first token lost); where it cannot, they fail.
+
+\emph{A cache from another session stays invisible to the receiver.} The 3B, 7B and 14B models return the other
+session's code in \nBThreeMisOther\%, \nBSevenMisOther\% and \nBFourteenMisOther\% of code look-ups. The check trusts
+\nBThreeMisTrusted\%, \nBSevenMisTrusted\% and \nBFourteenMisTrusted\% of those handoffs.
+
+\emph{What still gets through is partial damage.} When 10\% of the tokens are lost at random, the check trusts
+\nBSevenDropTrusted\% (7B) and \nBFourteenDropTrusted\% (14B) of the handoffs, and \nBSevenDropSilent\% and
+\nBFourteenDropSilent\% of the answers in that condition are wrong and trusted: damage that happens to miss all
+three canaries is not seen. More canaries would narrow that gap; we did not test how many are needed.
+
+\emph{4-bit weights by themselves change little.} The 3B model with 4-bit weights answers \nBThreeQClean\% of real
+questions on a clean handoff (\nBThreeClean\% in half precision), and wrong and trusted answers fall from
+\nBThreeQBlindSilent\% to \nBThreeQSilentCarried\% with the pass mark of the main run (\nBThreeBlindSilent\% to
+\nBThreeSilentCarried\% in half precision).
+
+These runs are small: \nLargerMessages{} messages per model, \nLargerTest{} of them behind every number that depends
+on a pass mark, one family of models, and the two largest only with 4-bit weights.
+
+
 \subsection{Cost, and longer notes}\label{sec:cost}
 
 \begin{table}[t]
@@ -483,8 +577,9 @@ whether such a check is valid.
 
 \section{Limitations}\label{sec:limits}
 \begin{itemize}
-\item \textbf{Small models.} The largest model has 1.7 billion parameters. Larger models may tolerate damage
-differently.
+\item \textbf{Model size.} The main run uses a model with 1.5 billion parameters. The larger models
+(Section~\ref{sec:larger}) come from one family, were run on \nLargerMessages{} messages each and eleven failures,
+and the two largest only with 4-bit weights. They do tolerate damage differently from the small one.
 \item \textbf{One synthetic task.} Every real question is a look-up in short structured notes. We did not test
 reasoning, summarization or tool use. A probe for those would have to be designed and validated; our results on
 probe form suggest that this design matters.
@@ -493,8 +588,8 @@ is the method, and also the reason it tracks so well here. A receiver that does 
 comes next has less to go on.
 \item \textbf{Same architecture.} Sender and receiver share one architecture, so the cache can be loaded at all. We
 did not test learned translators between different architectures.
-\item \textbf{Simulated faults.} The conditions are simulated on one machine, and the low-precision receivers are
-simulated by rounding weights. We did not observe failures of a real serving system.
+\item \textbf{Simulated faults.} The conditions are simulated on one machine at a time, and the low-precision
+receivers are simulated by rounding weights. We did not observe failures of a real serving system.
 \item \textbf{A choice of conditions.} Pooled numbers depend on which conditions we included; the per-condition
 table is the primary result.
 \item \textbf{Cost.} For short messages the check costs more than reading the text. It becomes cheap for long
@@ -525,7 +620,9 @@ experiment remains to be done.
 Code, the raw per-answer records of every run, the analysis script that produces every number, table and figure in
 this report, and the report's source are at \url{https://github.com/sonozaki7/handoff-canary} (MIT licence). The
 runs use seed 2026, PyTorch \nTorch{} and Transformers \nTransformers{} on an Apple M2 with 24\,GB of memory; the
-models are public.
+models are public. The larger models were run with \texttt{experiments/run\_larger.sh} on a free Google Colab GPU
+(Tesla T4, 16\,GB; PyTorch \nLargerTorch, Transformers \nLargerTransformers); a notebook that repeats those runs is
+in the repository.
 
 \section*{Disclosure}
 Most of this work was done by an AI system. The author chose the topic, direct handoffs of internal state between AI

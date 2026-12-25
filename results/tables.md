@@ -163,3 +163,25 @@ Each run sets its own pass mark on the first third of its messages (healthy hand
 | 48 | 784 | 93 | 91 | 83 | 0 | 0 | 0 | 0 | 1110 | 499 | 0.45 |
 | 96 | 1489 | 75 | 83 | 42 | 0 | 0 | 0 | 0 | 2246 | 590 | 0.26 |
 | 192 | 2897 | 60 | 69 | 8 | 0 | 0 | 0 | 0 | 4804 | 710 | 0.15 |
+
+### Table 7. Larger models of the same family, same model on both sides (twelve conditions; answers scored ignoring capital letters, except the main run, which is exact match)
+
+Each run sets its own pass mark on the first third of its messages (healthy handoffs only). The columns about trust and fallback are for the remaining two thirds; accuracy and probe columns are for all messages.
+
+| model | messages | pass mark (of 9) | clean: real questions right | clean: question probes passed | clean handoffs trusted | failures: wrong and trusted, no check | failures: wrong and trusted, with check | failures: right, with check + fallback | main run's pass mark instead: clean handoffs trusted | main run's pass mark instead: wrong and trusted | mean gap, probes vs real (points) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen2.5-1.5B-Instruct (main run, same conditions) | 100 | 8 | 96 (95-98) | 97 (96-98) | 100 | 59.8 | 1.4 | 95.6 | 100 | 1.4 | 1.9 |
+| Qwen2.5-3B-Instruct | 30 | 9 | 93 (88-96) | 98 (96-99) | 70 | 43.0 | 2.3 | 91.5 | 100 | 4.4 | 2.9 |
+| Qwen2.5-3B-Instruct, 4-bit weights | 30 | 9 | 92 (88-96) | 98 (97-100) | 75 | 43.7 | 2.6 | 92.0 | 100 | 4.8 | 4.3 |
+| Qwen2.5-7B-Instruct, 4-bit weights | 30 | 8 | 98 (96-100) | 99 (98-100) | 100 | 32.7 | 2.3 | 97.0 | 100 | 2.3 | 1.0 |
+| Qwen2.5-14B-Instruct, 4-bit weights | 30 | 8 | 99 (98-100) | 99 (98-100) | 100 | 25.8 | 1.5 | 98.5 | 100 | 1.5 | 1.4 |
+
+### Table 8. Two ways of scoring an answer (clean handoffs for the first four columns; the pass mark is set again under each way of scoring)
+
+| run | status questions right: exact match | status questions right: ignoring capitals | all real questions right: exact match | all real questions right: ignoring capitals | pass mark: exact match | pass mark: ignoring capitals | wrong and trusted with check: exact match | wrong and trusted with check: ignoring capitals |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen2.5-1.5B-Instruct (second run of the twelve conditions) | 93 | 98 | 97 | 98 | 8 | 8 | 1.8 | 1.5 |
+| Qwen2.5-3B-Instruct | 97 | 98 | 92 | 93 | 9 | 9 | 2.3 | 2.3 |
+| Qwen2.5-3B-Instruct, 4-bit weights | 97 | 98 | 92 | 92 | 9 | 9 | 2.6 | 2.6 |
+| Qwen2.5-7B-Instruct, 4-bit weights | 17 | 97 | 72 | 98 | 6 | 8 | 14.4 | 2.3 |
+| Qwen2.5-14B-Instruct, 4-bit weights | 17 | 100 | 72 | 99 | 5 | 8 | 20.6 | 1.5 |

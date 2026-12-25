@@ -1,0 +1,8 @@
+Qwen/Qwen2.5-3B-Instruct [float16, 4bit weights] tokens=278 layers=36 kv_heads=2 head_dim=128
+engine vs framework: max |logit diff| = 0.0000, top-1 agreement = 1.0000
+relay vs single pass: max |logit diff| on the suffix = 0.8984
+all layers hidden vs no cache: max |diff| = 0.000000
+expected Z7Y7 | greedy: 'Z7Y7' | teacher-forced ok: True | pmax0 1.000
+status question: expected 'green' | greedy: 'green' | exact match: True | ignoring capitals: True
+status question: expected 'amber' | greedy: 'amber' | exact match: True | ignoring capitals: True
+FAIL

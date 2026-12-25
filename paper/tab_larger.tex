@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{clean handoff} & \multicolumn{2}{c}{wrong and trusted} & & \multicolumn{2}{c}{pass mark of the main run} & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){10-11}
+model & $n$ & \shortstack{pass\\mark} & \shortstack{real\\right} & \shortstack{probes\\passed} & trusted & \shortstack{no\\check} & \shortstack{with\\check} & \shortstack{right with\\fallback} & \shortstack{clean\\trusted} & \shortstack{wrong and\\trusted} & gap \\
+\midrule
+Qwen2.5-1.5B-Instruct (main run, same conditions) & 100 & 8 & 96 (95-98) & 97 (96-98) & 100 & 59.8 & 1.4 & 95.6 & 100 & 1.4 & 1.9 \\
+Qwen2.5-3B-Instruct & 30 & 9 & 93 (88-96) & 98 (96-99) & 70 & 43.0 & 2.3 & 91.5 & 100 & 4.4 & 2.9 \\
+Qwen2.5-3B-Instruct, 4-bit weights & 30 & 9 & 92 (88-96) & 98 (97-100) & 75 & 43.7 & 2.6 & 92.0 & 100 & 4.8 & 4.3 \\
+Qwen2.5-7B-Instruct, 4-bit weights & 30 & 8 & 98 (96-100) & 99 (98-100) & 100 & 32.7 & 2.3 & 97.0 & 100 & 2.3 & 1.0 \\
+Qwen2.5-14B-Instruct, 4-bit weights & 30 & 8 & 99 (98-100) & 99 (98-100) & 100 & 25.8 & 1.5 & 98.5 & 100 & 1.5 & 1.4 \\
+\bottomrule
+\end{tabular}

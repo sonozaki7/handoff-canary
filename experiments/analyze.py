@@ -15,8 +15,11 @@ Rules of the analysis:
     clean handoffs only (no failure is ever used to tune a threshold); everything else is test
   * a shorter run sets its own pass mark on the first third of its messages, in the same way
   * intervals are 95% percentile bootstrap intervals, resampling whole messages
+  * an answer is right when the model's first choice at every step is the expected answer (exact match).  Runs made
+    from version 0.2.0 on also record a second verdict that ignores capital letters ("Amber" for "amber"); where a
+    run has it, the analysis uses it and reports the exact-match numbers next to it
 """
-import json, os, sys, glob
+import copy, json, os, sys, glob
 from itertools import permutations
 import numpy as np
 from scipy.stats import rankdata, spearmanr, pearsonr
@@ -92,18 +95,27 @@ class Run:
         def arr(cs, part, key):
             return np.array([[x[key] for x in rows[(i,) + cs][part]] for i in self.ids], dtype=float)
 
-        self.ok = {cs: arr(cs, "pay", "ok") for cs in self.conds}
+        # two verdicts per answer: "ok" is an exact match, "okc" also accepts the same answer written with other
+        # capital letters.  Older runs have only "ok".  ok / cok hold the verdict the analysis uses, ok_x / cok_x
+        # always the exact match.
+        self.fold_case = all("okc" in x for r in rows.values() for part in ("pay", "canary", "donor") for x in r.get(part, []))
+        key = "okc" if self.fold_case else "ok"
+        self.ok = {cs: arr(cs, "pay", key) for cs in self.conds}
+        self.ok_x = {cs: arr(cs, "pay", "ok") for cs in self.conds}
         self.p0 = {cs: arr(cs, "pay", "p0") for cs in self.conds}
         self.e0 = {cs: arr(cs, "pay", "e0") for cs in self.conds}
-        self.cok = {cs: arr(cs, "canary", "ok") for cs in self.conds}
+        self.cok = {cs: arr(cs, "canary", key) for cs in self.conds}
+        self.cok_x = {cs: arr(cs, "canary", "ok") for cs in self.conds}
         self.clp = {cs: arr(cs, "canary", "lp") for cs in self.conds}
         self.fid = {cs: np.array([np.nan if rows[(i,) + cs]["fid"] is None else rows[(i,) + cs]["fid"] for i in self.ids])
                     for cs in self.conds}
         self.P = int(round(np.mean([rows[(i, "clean", 0)]["P"] for i in self.ids])))
         mr = ("misroute", 0)
-        self.donor = arr(mr, "donor", "ok") if mr in self.conds else None
+        self.donor = arr(mr, "donor", key) if mr in self.conds else None
+        self.donor_x = arr(mr, "donor", "ok") if mr in self.conds else None
         nc = ("clean_nocanary", 0)
-        self.noc = arr(nc, "pay", "ok") if nc in conds else None
+        self.noc = arr(nc, "pay", key) if nc in conds else None
+        self.noc_x = arr(nc, "pay", "ok") if nc in conds else None
         # what the receiver would answer if it read the text itself.  Where the receiver is the sender itself this
         # was not run separately: the same model reading the same text builds the same cache, so the clean relay
         # stands in for it.  Any other receiver needs the "direct" condition.
@@ -113,6 +125,13 @@ class Run:
             m = meta or {}
             assert m.get("sender") == m.get("receiver") and not m.get("wbits"), f"{self.name}: no 'direct' condition"
             self.text = self.ok[("clean", 0)]
+
+    def exact(self):
+        """the same run scored by exact match only"""
+        r = copy.copy(self)
+        r.ok, r.cok, r.donor, r.noc, r.fold_case = self.ok_x, self.cok_x, self.donor_x, self.noc_x, False
+        r.text = r.ok[("direct", 0)] if ("direct", 0) in self.conds else r.ok[("clean", 0)]
+        return r
 
 
 def boot(fn, N, b=B):
@@ -424,7 +443,25 @@ def analyse_small(run, k9):
         out["misroute_other_session_answer_code"] = float(run.donor.mean())
     if run.noc is not None:
         out["clean_without_canaries"] = float(run.noc.mean())
+    out["clean_by_kind"] = {k: float(run.ok[clean][:, run.pay_kind == k].mean()) for k in KINDS}
+    out["clean_chat_by_kind"] = {k: float(run.cok[clean][:, run.chat & (run.can_kind == k)].mean()) for k in KINDS}
+    out["scoring"] = "ignoring capital letters" if getattr(run, "fold_case", False) else "exact match"
     out["timing"] = run.timing
+    return out
+
+
+def analyse_case(run):
+    """how often do the two verdicts differ?  (exact match, and the same ignoring capital letters)"""
+    out = {"run": run.name, "meta": run.meta, "messages": run.N, "conditions": len(run.conds)}
+    pay = np.concatenate([run.ok[cs] != run.ok_x[cs] for cs in run.conds])
+    can = np.concatenate([run.cok[cs] != run.cok_x[cs] for cs in run.conds])
+    out["answers"], out["answers_differ"] = int(pay.size), int(pay.sum())
+    out["probes"], out["probes_differ"] = int(can.size), int(can.sum())
+    clean = ("clean", 0)
+    out["clean_acc"] = float(run.ok[clean].mean()); out["clean_acc_exact"] = float(run.ok_x[clean].mean())
+    out["clean_by_kind"] = {k: float(run.ok[clean][:, run.pay_kind == k].mean()) for k in KINDS}
+    out["clean_by_kind_exact"] = {k: float(run.ok_x[clean][:, run.pay_kind == k].mean()) for k in KINDS}
+    out["differ_by_kind"] = {k: int(sum((run.ok[cs] != run.ok_x[cs])[:, run.pay_kind == k].sum() for cs in run.conds)) for k in KINDS}
     return out
 
 
@@ -450,8 +487,15 @@ def analyse_scaling(path, k9):
             rs = [r for r in rows if r["size"] == size and r["cond"] == cond]
             if not rs:
                 continue
-            d[cond] = {"acc": float(np.mean([np.mean(r["pay"]) for r in rs])), "chat": float(np.mean([r["chat"] / 9 for r in rs])),
-                       "cloze": float(np.mean([r["cloze"] / 6 for r in rs])), "trusted": float(np.mean([r["chat"] >= k9 for r in rs]))}
+            # rows written from version 0.2.0 on carry a second verdict that ignores capital letters (payc, chatc, clozec)
+            both = all("payc" in r for r in rs)
+            pay, chat, cloze = ("payc", "chatc", "clozec") if both else ("pay", "chat", "cloze")
+            d[cond] = {"acc": float(np.mean([np.mean(r[pay]) for r in rs])), "chat": float(np.mean([r[chat] / 9 for r in rs])),
+                       "cloze": float(np.mean([r[cloze] / 6 for r in rs])), "trusted": float(np.mean([r[chat] >= k9 for r in rs]))}
+            if both:
+                d[cond].update({"acc_exact": float(np.mean([np.mean(r["pay"]) for r in rs])),
+                                "chat_exact": float(np.mean([r["chat"] / 9 for r in rs])),
+                                "trusted_exact": float(np.mean([r["chat"] >= k9 for r in rs]))})
             if cond == "clean":
                 d["n"] = len(rs)
                 d["tokens"] = int(round(np.mean([r["P"] for r in rs])))
@@ -478,11 +522,17 @@ def ci(v, d=0):
 def main():
     os.makedirs(FIGS, exist_ok=True)
     runs = {}
+    case = {}
     for p in sorted(glob.glob(os.path.join(RES, "*.jsonl"))):
-        if os.path.basename(p).startswith("scaling"):
+        base = os.path.basename(p)
+        if base.startswith("scaling"):
             continue
         r = Run(p)
-        if r.N >= 6:
+        if r.N < 6:
+            continue
+        if base.startswith("case_check"):          # a re-run made only to compare the two ways of scoring
+            case[r.name] = r
+        else:
             runs[r.name] = r
     if "qwen15_full" not in runs:
         sys.exit("main run results/qwen15_full.jsonl not found or too short")
@@ -493,9 +543,18 @@ def main():
         print(f"PROVISIONAL: only {main_run.N} complete messages, calibration split shortened to {n_cal}")
     S, rules, (cal, test, hurt, mild) = analyse_main(main_run, n_cal)
     summary = {"main": S, "others": {}}
-    for name, r in runs.items():
-        if name != "qwen15_full":
-            summary["others"][name] = analyse_small(r, S["rules"]["k_chat"])
+    summary["others_exact"], summary["case_check"] = {}, {}
+    # the runs of version 0.1.0 first, in their old order, and the newer ones (those with the second verdict) after
+    # them: the intervals come from one stream of random draws, and this keeps the published ones unchanged
+    names = [n for n in runs if n != "qwen15_full"]
+    for name in [n for n in names if not runs[n].fold_case] + [n for n in names if runs[n].fold_case]:
+        r = runs[name]
+        summary["others"][name] = analyse_small(r, S["rules"]["k_chat"])
+        if r.fold_case:                              # the same run by exact match, to set next to it
+            summary["others_exact"][name] = analyse_small(r.exact(), S["rules"]["k_chat"])
+    for name, r in case.items():
+        summary["case_check"][name] = dict(analyse_case(r), ignoring_capitals=analyse_small(r, S["rules"]["k_chat"]),
+                                           exact=analyse_small(r.exact(), S["rules"]["k_chat"]))
     summary["scaling"] = analyse_scaling(os.path.join(RES, "scaling.jsonl"), S["rules"]["k_chat"])
     # the same measurement on larger models (experiments/run_larger.sh), one file per model: scaling_<tag>.jsonl
     summary["scaling_larger"] = {os.path.basename(p)[len("scaling_"):-len(".jsonl")]: analyse_scaling(p, S["rules"]["k_chat"])

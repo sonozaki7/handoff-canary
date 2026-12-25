@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{status questions right} & \multicolumn{2}{c}{all real questions right} & \multicolumn{2}{c}{pass mark} & \multicolumn{2}{c}{wrong and trusted} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+run & exact & \shortstack{ignoring\\capitals} & exact & \shortstack{ignoring\\capitals} & exact & \shortstack{ignoring\\capitals} & exact & \shortstack{ignoring\\capitals} \\
+\midrule
+Qwen2.5-1.5B-Instruct (second run of the twelve conditions) & 93 & 98 & 97 & 98 & 8 & 8 & 1.8 & 1.5 \\
+Qwen2.5-3B-Instruct & 97 & 98 & 92 & 93 & 9 & 9 & 2.3 & 2.3 \\
+Qwen2.5-3B-Instruct, 4-bit weights & 97 & 98 & 92 & 92 & 9 & 9 & 2.6 & 2.6 \\
+Qwen2.5-7B-Instruct, 4-bit weights & 17 & 97 & 72 & 98 & 6 & 8 & 14.4 & 2.3 \\
+Qwen2.5-14B-Instruct, 4-bit weights & 17 & 100 & 72 & 99 & 5 & 8 & 20.6 & 1.5 \\
+\bottomrule
+\end{tabular}

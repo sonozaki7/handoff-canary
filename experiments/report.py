@@ -206,6 +206,77 @@ SHORT = {"qwen15_to_coder": "Qwen2.5-Coder-1.5B-Instruct (fine-tuned sibling)", 
          "qwen15_prose_core": "Qwen2.5-1.5B-Instruct, prose notes"}
 
 
+# larger models of the same family (experiments/run_larger.sh, one 16 GB GPU): the same twelve conditions, 30 messages
+LARGER = ["qwen3b_core", "qwen3b_w4_core", "qwen7b_core", "qwen14b_core"]
+SHORT.update({"qwen3b_core": "Qwen2.5-3B-Instruct", "qwen3b_w4_core": "Qwen2.5-3B-Instruct, 4-bit weights",
+              "qwen7b_core": "Qwen2.5-7B-Instruct, 4-bit weights", "qwen14b_core": "Qwen2.5-14B-Instruct, 4-bit weights"})
+TAG.update({"qwen3b_core": "BThree", "qwen3b_w4_core": "BThreeQ", "qwen7b_core": "BSeven", "qwen14b_core": "BFourteen"})
+SCALE = [("3b", "Qwen2.5-3B-Instruct", "ScThree"), ("7b", "Qwen2.5-7B-Instruct, 4-bit weights", "ScSeven"),
+         ("14b", "Qwen2.5-14B-Instruct, 4-bit weights", "ScFourteen")]
+
+
+def table_larger(summary):
+    """larger models, same model on both sides: one row per run, next to the main run on the same conditions"""
+    head = ["model", "messages", "pass mark (of 9)", "clean: real questions right", "clean: question probes passed", "clean handoffs trusted",
+            "failures: wrong and trusted, no check", "failures: wrong and trusted, with check", "failures: right, with check + fallback",
+            "main run's pass mark instead: clean handoffs trusted", "main run's pass mark instead: wrong and trusted", "mean gap, probes vs real (points)"]
+    rows = []
+    S = summary["main"]
+    k = S["rules"]["k_chat"]
+    if S.get("core_subset"):
+        c0 = next(d for d in S["conditions"] if d["cond"] == "clean")
+        cs = S["core_subset"]
+        rows.append(["Qwen2.5-1.5B-Instruct (main run, same conditions)", str(S["messages"]), str(k), ci(c0["acc"]), ci(c0["chat"]),
+                     pct(S["gates"]["canary_chat"]["clean"]["coverage"]), pct(cs["failures_blind"]["silent_err"], 1),
+                     pct(cs["failures"]["silent_err"], 1), pct(cs["failures"]["e2e_acc"], 1),
+                     pct(S["gates"]["canary_chat"]["clean"]["coverage"]), pct(cs["failures"]["silent_err"], 1),
+                     pct(cs["tracking_chat_mean_abs_gap"], 1)])
+    for name in LARGER:
+        o = summary["others"].get(name)
+        if not o:
+            continue
+        cl = next(d for d in o["conditions"] if d["cond"] == "clean")
+        rows.append([SHORT[name], str(o["messages"]), str(o["k_own"]), ci(cl["acc"]), ci(cl["chat"]), pct(o["clean"]["coverage"]),
+                     pct(o["failures_blind"]["silent_err"], 1), pct(o["failures"]["silent_err"], 1), pct(o["failures"]["e2e_acc"], 1),
+                     pct(o["clean_carried"]["coverage"]), pct(o["failures_carried"]["silent_err"], 1),
+                     pct(o["tracking_chat_mean_abs_gap"], 1)])
+    return head, rows if len(rows) > 1 else []
+
+
+def table_scoring(summary):
+    """two ways of scoring an answer: exact match, and the same ignoring capital letters"""
+    head = ["run", "status questions right: exact match", "status questions right: ignoring capitals", "all real questions right: exact match",
+            "all real questions right: ignoring capitals", "pass mark: exact match", "pass mark: ignoring capitals",
+            "wrong and trusted with check: exact match", "wrong and trusted with check: ignoring capitals"]
+    rows = []
+    pairs = [("Qwen2.5-1.5B-Instruct (second run of the twelve conditions)", c["exact"], c["ignoring_capitals"])
+             for c in summary.get("case_check", {}).values()]
+    pairs += [(SHORT[n], summary["others_exact"][n], summary["others"][n]) for n in LARGER if n in summary.get("others_exact", {})]
+    for name, x, f in pairs:
+        cx = next(d for d in x["conditions"] if d["cond"] == "clean")
+        cf = next(d for d in f["conditions"] if d["cond"] == "clean")
+        rows.append([name, pct(x["clean_by_kind"]["status"]), pct(f["clean_by_kind"]["status"]), pct(cx["acc"][0]), pct(cf["acc"][0]),
+                     str(x["k_own"]), str(f["k_own"]), pct(x["failures"]["silent_err"], 1), pct(f["failures"]["silent_err"], 1)])
+    return head, rows
+
+
+def table_scaling_larger(summary):
+    """longer notes on the larger models: one row per model and length"""
+    head = ["model", "records", "tokens", "clean: real right", "clean: probes passed", "clean: trusted", "wrong session: trusted",
+            "naive 4-bit: trusted", "first token lost: trusted", "last 10% lost: trusted", "read (ms)", "check (ms)", "check / read"]
+    rows = []
+    for key, name, _ in SCALE:
+        sc = (summary.get("scaling_larger") or {}).get(key)
+        for d in (sc or {}).get("sizes", []):
+            if "clean" not in d:
+                continue
+            g = lambda c, k: pct(d[c][k]) if c in d else "n/a"
+            rows.append([name, str(d["records"]), str(d["tokens"]), g("clean", "acc"), g("clean", "chat"), g("clean", "trusted"),
+                         g("misroute", "trusted"), g("quant_head4", "trusted"), g("trunc_head1", "trusted"), g("trunc_tail10", "trusted"),
+                         f"{1000 * d['t_read']:.0f}", f"{1000 * d['t_chat']:.0f}", f"{d['check_over_read']:.2f}"])
+    return head, rows
+
+
 def table_receivers(summary):
     """a different receiver reads the main model's cache: one row per receiver"""
     head = ["receiver", "messages", "pass mark (of 9)", "reads the text itself: real questions right", "from the sender's cache: real questions right",
@@ -330,6 +401,25 @@ def readme_block(summary, N, t2):
     if "QThreeClean" in N:
         L.append(f"- **It carries over to a newer model.** Qwen3-1.7B, over eleven kinds of failure: wrong and trusted answers fall from "
                  f"{N['QThreeBlindSilent']}% to {N['QThreeSilent']}%.")
+    if all(k in N for k in ("BThreeSilentCarried", "BSevenSilentCarried", "BFourteenSilentCarried")):
+        L.append(f"- **It holds on larger models.** Qwen2.5-Instruct with 3, 7 and 14 billion parameters, {N['LargerMessages']} messages each, "
+                 f"over the same eleven kinds of failure (run on a free Colab GPU; the 7B and 14B models with 4-bit weights). With the pass "
+                 f"mark of the small model used as it is, wrong and trusted answers fall from {N['BThreeBlindSilent']}% to "
+                 f"{N['BThreeSilentCarried']}% (3B), from {N['BSevenBlindSilent']}% to {N['BSevenSilentCarried']}% (7B) and from "
+                 f"{N['BFourteenBlindSilent']}% to {N['BFourteenSilentCarried']}% (14B)"
+                 + (f"; the small model on the same eleven kinds: {N['CoreBlindSilent']}% to {N['CoreSilent']}%" if "CoreSilent" in N else "")
+                 + (". Every clean handoff still passes. " if N["LargerCleanTrustedCarriedLo"] == "100"
+                    else f". At least {N['LargerCleanTrustedCarriedLo']}% of clean handoffs still pass. ")
+                 + f"Larger models shrug off some kinds of damage that ruin the small one, and the check then simply "
+                 f"lets those handoffs through. A memory from the wrong session still fools every size: the 7B and 14B models return the "
+                 f"other session's code in {N['BSevenMisOther']}% and {N['BFourteenMisOther']}% of look-ups.")
+    if "BSevenCleanStatusExact" in N:
+        L.append(f"- **How answers are compared matters too.** The larger models write one-word answers with a capital letter (\"Amber\" "
+                 f"for \"amber\"). Scored by exact match, the 7B model seemed to get {N['BSevenCleanStatusExact']}% of status questions right; "
+                 f"ignoring capital letters it gets {N['BSevenCleanStatus']}%. Since version 0.2.0 the check ignores capital letters, and "
+                 f"every answer is recorded both ways. The results for the small models are exact-match, as first published"
+                 + (f"; a second run of the small model, scored both ways, changes little (wrong and trusted with the check: "
+                    f"{N['CaseSilentExact']}% by exact match, {N['CaseSilentFold']}% ignoring capital letters)." if "CaseSilentExact" in N else "."))
     if all(k in N for k in ("SmolClean", "HalfClean", "ProseClean")):
         L.append(f"- **It is only as sharp as the receiver is reliable.** Where the receiver struggles with the task even on a perfect handoff "
                  f"(the same model with notes written as prose: {N['ProseClean']}% right; Qwen2.5-0.5B: {N['HalfClean']}%; SmolLM2-1.7B: "
@@ -367,8 +457,12 @@ def readme_block(summary, N, t2):
           "追加の学習も、モデルの変更も、元のメモリとの比較も要りません。", "",
           f"Qwen2.5-1.5B-Instruct での実験（{N['Messages']}メッセージ × {N['Conds']}条件）では、引き継ぎに失敗したときに気づかれないまま信用される誤答が、"
           f"全回答の {N['BlindSilent']}% から {N['CanarySilent']}% に減りました。"
-          "受け手のモデル自体がこの課題を苦手とする場合は、効果が小さくなります。"
-          "小さなモデルと単純な検索課題での結果であり、限界は下の「Limits」と報告書にまとめています。", ""]
+          "受け手のモデル自体がこの課題を苦手とする場合は、効果が小さくなります。"]
+    if all(k in N for k in ("BThreeSilentCarried", "BSevenSilentCarried", "BFourteenSilentCarried")):
+        L[-1] += (f"より大きなモデル（Qwen2.5-Instruct の 3B・7B・14B、各{N['LargerMessages']}メッセージ）でも同じ傾向で、"
+                  f"{N['LargerBlindLo']}〜{N['LargerBlindHi']}% から {N['LargerSilentCarriedLo']}〜{N['LargerSilentCarriedHi']}% に減りました。")
+    L[-1] += "単純な検索課題での結果であり、限界は下の「Limits」と報告書にまとめています。"
+    L.append("")
     return "\n".join(L)
 
 
@@ -380,6 +474,7 @@ def write_all(summary, main_run, runs, rules, test):
     t1, t2, t3 = table_conditions(S), table_rules(S), table_others(summary)
     t4, t5, t6 = table_kinds(S), table_positions(S), table_scaling(summary.get("scaling"))
     t7, t8 = table_receivers(summary), table_models(summary)
+    t9, t10, t11 = table_larger(summary), table_scoring(summary), table_scaling_larger(summary)
     with open(os.path.join(RES, "tables.md"), "w") as f:
         f.write("<!-- made by experiments/analyze.py; do not edit by hand -->\n\n")
         f.write(f"### Table 1. Every condition, main run ({S['messages']} messages; percentages, with 95% intervals in brackets where given; "
@@ -398,7 +493,19 @@ def write_all(summary, main_run, runs, rules, test):
         f.write("### Table 4. Kinds of question: mean gap (points) between canary probes of one kind (rows) and real questions of one kind (columns)\n\n" + md(*t4) + "\n\n")
         f.write("### Table 5. Where the canaries sit: share of question probes passed, by position of the canary\n\n" + md(*t5) + "\n\n")
         if t6[1]:
-            f.write("### Table 6. Longer notes: does the check still work, and what does it cost next to re-reading?\n\n" + md(*t6) + "\n")
+            f.write("### Table 6. Longer notes: does the check still work, and what does it cost next to re-reading?\n\n" + md(*t6) + "\n\n")
+        if t9[1]:
+            f.write("### Table 7. Larger models of the same family, same model on both sides (twelve conditions; answers scored ignoring "
+                    "capital letters, except the main run, which is exact match)\n\n" + note + "\n\n" + md(*t9) + "\n\n")
+        if t10[1]:
+            f.write("### Table 8. Two ways of scoring an answer (clean handoffs for the first four columns; the pass mark is set again "
+                    "under each way of scoring)\n\n" + md(*t10) + "\n\n")
+        if t11[1]:
+            f.write("### Table 9. Longer notes on the larger models (pass mark of the main run; answers scored ignoring capital letters)"
+                    "\n\n" + md(*t11) + "\n")
+    tp = os.path.join(RES, "tables.md")
+    text = open(tp).read().rstrip("\n") + "\n"          # one newline at the end, whichever table was the last
+    open(tp, "w").write(text)
     with open(os.path.join(PAPER, "tab_kinds.tex"), "w") as f:
         f.write(latex(["canary probes about", "real: code", "real: status", "real: unit with a code"], t4[1], "lrrr"))
     with open(os.path.join(PAPER, "tab_positions.tex"), "w") as f:
@@ -426,6 +533,28 @@ def write_all(summary, main_run, runs, rules, test):
                       st("with", "check"), st("right with", "fallback"), "gap"], t8[1], "lrrrrrrrrr")
         group = (r"\toprule" + "\n" + r" & & & \multicolumn{3}{c}{clean handoff} & \multicolumn{2}{c}{wrong and trusted} & & \\" + "\n"
                  + r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}")
+        f.write(body.replace(r"\toprule", group, 1))
+
+    with open(os.path.join(PAPER, "tab_larger.tex"), "w") as f:
+        body = latex(["model", "$n$", st("pass", "mark"), st("real", "right"), st("probes", "passed"), "trusted", st("no", "check"),
+                      st("with", "check"), st("right with", "fallback"), st("clean", "trusted"), st("wrong and", "trusted"), "gap"],
+                     t9[1], "lrrrrrrrrrrr")
+        group = (r"\toprule" + "\n" + r" & & & \multicolumn{3}{c}{clean handoff} & \multicolumn{2}{c}{wrong and trusted} & & "
+                 r"\multicolumn{2}{c}{pass mark of the main run} & \\" + "\n" + r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){10-11}")
+        f.write(body.replace(r"\toprule", group, 1))
+    with open(os.path.join(PAPER, "tab_scoring.tex"), "w") as f:
+        body = latex(["run", "exact", st("ignoring", "capitals"), "exact", st("ignoring", "capitals"), "exact", st("ignoring", "capitals"),
+                      "exact", st("ignoring", "capitals")], t10[1], "lrrrrrrrr")
+        group = (r"\toprule" + "\n" + r" & \multicolumn{2}{c}{status questions right} & \multicolumn{2}{c}{all real questions right} & "
+                 r"\multicolumn{2}{c}{pass mark} & \multicolumn{2}{c}{wrong and trusted} \\" + "\n"
+                 + r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}")
+        f.write(body.replace(r"\toprule", group, 1))
+    with open(os.path.join(PAPER, "tab_scaling_larger.tex"), "w") as f:
+        body = latex(["model", "records", "tokens", st("real", "right"), st("probes", "passed"), "trusted", st("wrong", "session"),
+                      st("naive", "4-bit"), st("first token", "lost"), st("last 10%", "lost"), st("read", "(ms)"), st("check", "(ms)"),
+                      st("check /", "read")], t11[1], "lrrrrrrrrrrrr")
+        group = (r"\toprule" + "\n" + r" & & & \multicolumn{3}{c}{clean handoff} & \multicolumn{4}{c}{failed handoff: trusted} & "
+                 r"\multicolumn{3}{c}{time} \\" + "\n" + r"\cmidrule(lr){4-6}\cmidrule(lr){7-10}\cmidrule(lr){11-13}")
         f.write(body.replace(r"\toprule", group, 1))
 
     # ---- numbers quoted in the text
@@ -500,6 +629,66 @@ def write_all(summary, main_run, runs, rules, test):
             N[tag + "NoiseAcc"] = pct(cc[("noise", 0.03)]["acc"][0])
         if ("quant_kivi", 4) in cc:
             N[tag + "KiviFourAcc"] = pct(cc[("quant_kivi", 4)]["acc"][0])
+        if name in LARGER:
+            N[tag + "SilentCarried"] = pct(o["failures_carried"]["silent_err"], 1); N[tag + "EtoECarried"] = pct(o["failures_carried"]["e2e_acc"], 1)
+            N[tag + "Caught"] = pct(o["failures"]["caught"]); N[tag + "CaughtCarried"] = pct(o["failures_carried"]["caught"])
+            N[tag + "CleanStatus"] = pct(o["clean_by_kind"]["status"])
+            if "misroute_other_session_answer_code" in o:
+                N[tag + "MisOther"] = pct(o["misroute_other_session_answer_code"])
+            if ("misroute", 0) in cc:
+                N[tag + "MisConf"] = f"{cc[('misroute', 0)]['conf']:.3f}"; N[tag + "CleanConf"] = f"{cc[('clean', 0)]['conf']:.3f}"
+                N[tag + "MisTrustedCarried"] = pct(cc[("misroute", 0)]["accepted_carried"])
+            for key, t2g in ((("trunc_head", 1), "FirstTok"), (("quant_head", 4), "QHead"), (("quant_kivi", 4), "KiviFour"),
+                             (("quant_kivi", 2), "KiviTwo"), (("drop_tokens", 0.1), "Drop"), (("trunc_tail", 0.3), "Tail"),
+                             (("noise", 0.03), "Noise"), (("drop_top", 1), "TopOne")):
+                if key in cc:
+                    N[tag + t2g + "Acc"] = pct(cc[key]["acc"][0]); N[tag + t2g + "Chat"] = pct(cc[key]["chat"][0])
+                    N[tag + t2g + "Cloze"] = pct(cc[key]["cloze"][0])
+                    N[tag + t2g + "Trusted"] = pct(cc[key]["accepted"]); N[tag + t2g + "Silent"] = pct(cc[key]["silent_err"], 1)
+            x = summary.get("others_exact", {}).get(name)
+            if x:
+                cx = next(d for d in x["conditions"] if d["cond"] == "clean")
+                N[tag + "CleanExact"] = pct(cx["acc"][0]); N[tag + "CleanStatusExact"] = pct(x["clean_by_kind"]["status"])
+                N[tag + "KExact"] = x["k_own"]; N[tag + "SilentExact"] = pct(x["failures"]["silent_err"], 1)
+                N[tag + "CleanChatExact"] = pct(cx["chat"][0])
+    big = [summary["others"][n] for n in LARGER if n in summary["others"]]
+    if big:
+        N["LargerTorch"] = big[0]["meta"]["torch"].split("+")[0]; N["LargerTransformers"] = big[0]["meta"]["transformers"]
+        cl = [next(d for d in o["conditions"] if d["cond"] == "clean")["acc"][0] for o in big]
+        N["LargerN"] = len(big); N["LargerMessages"] = min(o["messages"] for o in big); N["LargerTest"] = min(o["test"] for o in big)
+        N["LargerCleanLo"], N["LargerCleanHi"] = pct(min(cl)), pct(max(cl))
+        for key, tg in (("failures_blind", "LargerBlind"), ("failures", "LargerSilent"), ("failures_carried", "LargerSilentCarried")):
+            N[tg + "Lo"], N[tg + "Hi"] = pct(min(o[key]["silent_err"] for o in big), 1), pct(max(o[key]["silent_err"] for o in big), 1)
+        N["LargerCleanTrustedCarriedLo"] = pct(min(o["clean_carried"]["coverage"] for o in big))
+        N["LargerCleanTrustedLo"] = pct(min(o["clean"]["coverage"] for o in big))
+        # a ready phrase, so the text never says "at least 100%"
+        N["LargerCleanCarriedPhrase"] = ("every clean handoff passes" if N["LargerCleanTrustedCarriedLo"] == "100"
+                                         else f"at least {N['LargerCleanTrustedCarriedLo']}\\% of clean handoffs pass")
+    for cname, c in summary.get("case_check", {}).items():
+        N["CaseN"] = c["messages"]; N["CaseAnswers"] = c["answers"]; N["CaseAnswersDiffer"] = c["answers_differ"]
+        N["CaseProbes"] = c["probes"]; N["CaseProbesDiffer"] = c["probes_differ"]
+        N["CaseSilentExact"] = pct(c["exact"]["failures"]["silent_err"], 1); N["CaseSilentFold"] = pct(c["ignoring_capitals"]["failures"]["silent_err"], 1)
+        N["CaseBlindExact"] = pct(c["exact"]["failures_blind"]["silent_err"], 1); N["CaseBlindFold"] = pct(c["ignoring_capitals"]["failures_blind"]["silent_err"], 1)
+        N["CaseCleanExact"] = pct(c["clean_acc_exact"], 1); N["CaseCleanFold"] = pct(c["clean_acc"], 1)
+    lst = lambda xs, unit: xs[0] + unit if len(xs) == 1 else ", ".join(x + unit for x in xs[:-1]) + " and " + xs[-1] + unit
+    for key, _, tg in SCALE:
+        sc = (summary.get("scaling_larger") or {}).get(key)
+        sizes = [d for d in (sc or {}).get("sizes", []) if "clean" in d]
+        if not sizes:
+            continue
+        a, b = sizes[0], sizes[-1]
+        N[tg + "N"] = min(d["n"] for d in sizes); N[tg + "Sizes"] = len(sizes)
+        N[tg + "SmallTok"], N[tg + "BigTok"], N[tg + "BigRecords"] = a["tokens"], b["tokens"], b["records"]
+        N[tg + "SmallRatio"], N[tg + "BigRatio"] = f"{a['check_over_read']:.2f}", f"{b['check_over_read']:.2f}"
+        N[tg + "SmallAcc"], N[tg + "BigAcc"] = pct(a["clean"]["acc"]), pct(b["clean"]["acc"])
+        N[tg + "BigChat"], N[tg + "BigTrusted"] = pct(b["clean"]["chat"]), pct(b["clean"]["trusted"])
+        N[tg + "BigReadMs"], N[tg + "BigCheckMs"] = f"{1000 * b['t_read']:.0f}", f"{1000 * b['t_chat']:.0f}"
+        N[tg + "AccList"] = lst([pct(d["clean"]["acc"]) for d in sizes], r"\%")
+        N[tg + "TrustedList"] = lst([pct(d["clean"]["trusted"]) for d in sizes], r"\%")
+        N[tg + "TokList"] = lst([str(d["tokens"]) for d in sizes], "")
+        N[tg + "RatioList"] = lst([f"{d['check_over_read']:.2f}" for d in sizes], "")
+        if all("misroute" in d for d in sizes):
+            N[tg + "MisTrustedHi"] = pct(max(d["misroute"]["trusted"] for d in sizes))
     oth = [summary["others"][n] for n in MODELS if n in summary["others"]]
     if oth:
         cl = [next(d for d in o["conditions"] if d["cond"] == "clean")["acc"][0] for o in oth]
