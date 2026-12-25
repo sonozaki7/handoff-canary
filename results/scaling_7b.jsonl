@@ -239,3 +239,63 @@
 {"size": 192, "i": 11, "cond": "quant_head4", "P": 2901, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
 {"size": 192, "i": 11, "cond": "trunc_head1", "P": 2901, "pay": [1, 1, 1, 0, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6}
 {"size": 192, "i": 11, "cond": "trunc_tail10", "P": 2901, "pay": [1, 1, 1, 0, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 1, 1, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 0, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6, "t_read": 3.290930229000878, "t_chat": 0.7567458960002114, "t_cloze": 0.3583414789991366, "t_answer": 0.11800390499956848, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10779}
+{"size": 256, "i": 0, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 1, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 1, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 0, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 0, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 0, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 1, 1, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 1, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6, "t_read": 3.3937091739990137, "t_chat": 0.8959759090012085, "t_cloze": 0.36260078699888254, "t_answer": 0.12057818699940981, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10754}
+{"size": 256, "i": 1, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 1, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 1, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 1, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 1, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 1, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 0, 0, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 0, 0, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 2, "cond": "clean", "P": 3836, "pay": [1, 1, 0, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6, "t_read": 3.4510907390013017, "t_chat": 0.9080257810001058, "t_cloze": 0.3700801399991178, "t_answer": 0.12134179900021991, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10795}
+{"size": 256, "i": 2, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 1, "payc": [0, 0, 0, 0, 0, 0], "chatc": 1, "clozec": 1}
+{"size": 256, "i": 2, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 2, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 0, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 2, "cond": "trunc_tail10", "P": 3836, "pay": [1, 0, 0, 0, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 0, 1, 1, 1, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 3, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6, "t_read": 3.537086905000251, "t_chat": 0.9056528719993366, "t_cloze": 0.3729588700007298, "t_answer": 0.12529253399952722, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10815}
+{"size": 256, "i": 3, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 1, "payc": [0, 0, 0, 0, 0, 0], "chatc": 1, "clozec": 1}
+{"size": 256, "i": 3, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 3, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 3, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 1, 1, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 4, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 5, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 8, "clozec": 6, "t_read": 3.599932594001075, "t_chat": 0.908619836998696, "t_cloze": 0.3837473860003229, "t_answer": 0.1252931830003945, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10784}
+{"size": 256, "i": 4, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 4, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 4, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 5, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 8, "clozec": 6}
+{"size": 256, "i": 4, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 1, 1, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 5, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6, "t_read": 3.655393028000617, "t_chat": 0.9345768889997998, "t_cloze": 0.38498389099913766, "t_answer": 0.12570026800131018, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10787}
+{"size": 256, "i": 5, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 2, "payc": [0, 0, 0, 0, 0, 0], "chatc": 2, "clozec": 2}
+{"size": 256, "i": 5, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 5, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 5, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 1, 1, 0], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 1, 1, 0], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 6, "cond": "clean", "P": 3836, "pay": [0, 1, 1, 1, 1, 1], "chat": 6, "cloze": 5, "payc": [0, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 5, "t_read": 3.6961142139989533, "t_chat": 0.9411785100000998, "t_cloze": 0.3920567920013127, "t_answer": 0.12800260899894056, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10781}
+{"size": 256, "i": 6, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 6, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 6, "cond": "trunc_head1", "P": 3836, "pay": [0, 1, 1, 1, 1, 1], "chat": 6, "cloze": 5, "payc": [0, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 5}
+{"size": 256, "i": 6, "cond": "trunc_tail10", "P": 3836, "pay": [0, 1, 1, 0, 1, 1], "chat": 4, "cloze": 3, "payc": [0, 1, 1, 1, 1, 1], "chatc": 6, "clozec": 3}
+{"size": 256, "i": 7, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6, "t_read": 3.7377451690008456, "t_chat": 0.9665505279990612, "t_cloze": 0.3874435119996633, "t_answer": 0.12989140100035002, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10786}
+{"size": 256, "i": 7, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 7, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 7, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 7, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 0, 0, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 0, 1, 1, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 8, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 1, 1, 0], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 0], "chatc": 9, "clozec": 6, "t_read": 3.7077570269993885, "t_chat": 0.8200071539995406, "t_cloze": 0.3904047949999949, "t_answer": 0.12948012800006836, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10791}
+{"size": 256, "i": 8, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 1, "payc": [0, 0, 0, 0, 0, 0], "chatc": 1, "clozec": 1}
+{"size": 256, "i": 8, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 8, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 1, 1, 0], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 0], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 8, "cond": "trunc_tail10", "P": 3836, "pay": [0, 0, 1, 1, 1, 0], "chat": 4, "cloze": 4, "payc": [0, 0, 1, 1, 1, 0], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 9, "cond": "clean", "P": 3836, "pay": [1, 1, 0, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6, "t_read": 3.7374431029984407, "t_chat": 0.9343043420012691, "t_cloze": 0.39697019699997327, "t_answer": 0.1294433149996621, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10787}
+{"size": 256, "i": 9, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 1, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 1, 1, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 9, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 9, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 0, 1, 0, 1], "chat": 6, "cloze": 6, "payc": [1, 1, 1, 1, 0, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 9, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 0, 1, 0, 1], "chat": 4, "cloze": 5, "payc": [1, 1, 1, 1, 0, 1], "chatc": 6, "clozec": 5}
+{"size": 256, "i": 10, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6, "t_read": 3.745862309999211, "t_chat": 0.8336674100009986, "t_cloze": 0.3879062559990416, "t_answer": 0.13056428500021866, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10769}
+{"size": 256, "i": 10, "cond": "misroute", "P": 3836, "pay": [0, 0, 1, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 1, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 10, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 10, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 1, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 1, 1, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 10, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 1, 0, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 1, 0, 1], "chatc": 6, "clozec": 4}
+{"size": 256, "i": 11, "cond": "clean", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 0, 1, 1], "chatc": 9, "clozec": 6, "t_read": 3.772951605000344, "t_chat": 0.847703031000492, "t_cloze": 0.39291138099906675, "t_answer": 0.13048632400023052, "chat_tokens": 234, "cloze_tokens": 64, "bytes16": 219971584, "text_bytes": 10778}
+{"size": 256, "i": 11, "cond": "misroute", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 1, "payc": [0, 0, 0, 0, 0, 0], "chatc": 1, "clozec": 1}
+{"size": 256, "i": 11, "cond": "quant_head4", "P": 3836, "pay": [0, 0, 0, 0, 0, 0], "chat": 0, "cloze": 0, "payc": [0, 0, 0, 0, 0, 0], "chatc": 0, "clozec": 0}
+{"size": 256, "i": 11, "cond": "trunc_head1", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 7, "cloze": 6, "payc": [1, 1, 1, 0, 1, 1], "chatc": 9, "clozec": 6}
+{"size": 256, "i": 11, "cond": "trunc_tail10", "P": 3836, "pay": [1, 1, 1, 0, 1, 1], "chat": 4, "cloze": 4, "payc": [1, 1, 1, 0, 1, 1], "chatc": 6, "clozec": 4}

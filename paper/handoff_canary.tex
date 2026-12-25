@@ -51,9 +51,9 @@ real questions on a clean handoff, wrong and trusted answers fall from \nOthersB
 small model, used unchanged, cuts wrong and trusted answers from \nLargerBlindLo--\nLargerBlindHi\% to
 \nLargerSilentCarriedLo--\nLargerSilentCarriedHi\%; the larger models tolerate some faults that ruin the small one,
 and are misled by another session's cache just the same. (7)~The check costs nine short questions. That is more than re-reading for
-short notes. At \nScCommonTok{} tokens it is \nScCRatioLo--\nScCRatioHi{} of re-reading for the three larger models;
-the small model no longer reads notes of that length reliably, the larger ones do
-(\nScCAccLo--\nScCAccHi\% of real questions right), and for them wrong and trusted answers over four failures fall
+short notes. At \nScCommonTok{} tokens it is \nScCRatioLo--\nScCRatioHi{} of re-reading for the three larger models.
+The small model is unreliable already at \nScaleBigTok{} tokens; the larger ones still answer
+\nScCAccLo--\nScCAccHi\% of real questions, and for them wrong and trusted answers over four failures fall
 from \nScCBlindLo--\nScCBlindHi\% to \nScCSilentLo--\nScCSilentHi\% (\nScFourteenN{} messages per length). The
 experiments are small: one main
 model with 1.5 billion parameters, short runs on the others, synthetic look-up questions. Code, data and every
@@ -556,8 +556,9 @@ Two cautions belong with that. The run is small: \nScFourteenN{} messages per le
 on a shared cloud GPU (the 7B and 14B models with 4-bit weights). And the check again follows the receiver, not the
 fault. A cache from another session is never trusted at any length, and neither is a cache that lost its last tenth.
 But the naive 4-bit cache, which the 14B model mostly still reads
-(\nScFourteenQHeadAccLo--\nScFourteenQHeadAccHi\% of real questions right), passes every check, and up to
-\nScFourteenQHeadSilentHi\% of the answers from it are wrong and trusted. Three canaries cannot see damage that is
+(\nScFourteenQHeadAccLo--\nScFourteenQHeadAccHi\% of real questions right), is trusted in
+\nScFourteenQHeadTrLo--\nScFourteenQHeadTrHi\% of handoffs, and up to \nScFourteenQHeadSilentHi\% of the answers
+from it are wrong and trusted. Three canaries cannot see damage that is
 spread thinly over \nScFourteenBigRecords{} records. Longer notes will need more canaries, and we did not test how
 many.
 
@@ -651,8 +652,9 @@ canary values are fresh, a readable cache from the wrong session. The check is o
 must look like the real use, and only as sharp as the receiver is reliable: where a small model reads even clean
 handoffs poorly, the pass mark has to be low and more errors get through. Whether the check pays depends on
 models that stay reliable on contexts long enough to make re-reading expensive. The small models here do not. The three
-larger ones do: on notes of \nScCommonTok{} tokens the check cost them a third of reading again, or less, and
-removed most wrong and trusted answers, in a small run. Longer contexts, more canaries, other model families and
+larger ones hold up (\nScCAccLo--\nScCAccHi\% of real questions right on notes of \nScCommonTok{} tokens): there the
+check cost them \nScCRatioLo--\nScCRatioHi{} of the time of reading again and removed most wrong and trusted answers,
+in a small run. Longer contexts, more canaries, other model families and
 real serving systems remain to be tested.
 
 \section*{Reproducibility}

@@ -464,15 +464,18 @@ def readme_block(summary, N, t2):
         t = (f"- **On long notes, with larger models, the check is cheap and still works.** For notes of {N['ScCommonTok']} tokens the nine "
              f"questions take {N['ScThreeCRatio']} (3B), {N['ScSevenCRatio']} (7B) and {N['ScFourteenCRatio']} (14B) of the time of "
              f"reading the notes again. The three models still read notes of that length ({N['ScThreeCAcc']}%, {N['ScSevenCAcc']}% and "
-             f"{N['ScFourteenCAcc']}% of real questions right from a clean handoff, against {N['ScaleBigAcc']}% for the small model), "
+             f"{N['ScFourteenCAcc']}% of real questions right from a clean handoff; the small model: {N['ScaleBigAcc']}% already at "
+             f"{N['ScaleBigTok']} tokens), "
              + ("every clean handoff passes" if N["ScCleanAll"] == "yes" else "most clean handoffs pass")
              + f", and over four kinds of failure wrong and trusted answers fall from {N['ScThreeCBlind']}% to {N['ScThreeCSilent']}% "
              f"(3B), from {N['ScSevenCBlind']}% to {N['ScSevenCSilent']}% (7B) and from {N['ScFourteenCBlind']}% to "
              f"{N['ScFourteenCSilent']}% (14B). This is a small run: {N['ScFourteenN']} messages per length, on a shared cloud GPU.")
         if "ScFourteenQHeadSilentHi" in N and float(N["ScFourteenQHeadSilentHi"]) >= 5:
-            t += (f" It also shows a gap: one kind of mild damage (naive 4-bit compression of the memory) passes every check on the 14B "
-                  f"model, and up to {N['ScFourteenQHeadSilentHi']}% of the answers from it are wrong. Three planted records are too few "
-                  f"for long notes.")
+            passes = ("passes every check" if N["ScFourteenQHeadTrLo"] == "100" else
+                      f"passes {N['ScFourteenQHeadTrLo']}-{N['ScFourteenQHeadTrHi']}% of checks")
+            t += (f" It also shows a gap: one kind of mild damage (naive 4-bit compression of the memory) {passes} on the 14B "
+                  f"model, and up to {N['ScFourteenQHeadSilentHi']}% of the answers from it are wrong and trusted. Three planted records "
+                  f"are too few for long notes.")
         L.append(t)
     L += ["", "The checks compared. Where a check has a threshold, it is set so that each trusts the same share of clean calibration "
           "handoffs. The similarity check is counted as rejecting a handoff whenever similarity cannot be computed, which flatters it.", ""]
