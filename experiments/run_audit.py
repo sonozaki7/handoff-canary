@@ -41,7 +41,8 @@ def sync(dev):
 
 
 def slim(r):
-    return {"ok": r["ok"], "lp": round(r["lp_mean"], 4), "mg": round(r["margin_min"], 3),
+    """ok: exact match.  okc: the same, or the same answer in another capitalisation ("Amber" for "amber")."""
+    return {"ok": r["ok"], "okc": r["okc"], "lp": round(r["lp_mean"], 4), "mg": round(r["margin_min"], 3),
             "p0": round(r["pmax0"], 4), "e0": round(r["ent0"], 4)}
 
 
@@ -89,6 +90,7 @@ def main():
         import transformers
         meta = {"meta": True, "sender": args.sender, "receiver": args.receiver or args.sender, "wbits": args.wbits,
                 "n": args.n, "seed": args.seed, "style": args.style, "dtype": args.dtype, "quant": args.quant, "device": str(S.device),
+                "fold_case": True,
                 "layers": L, "kv_heads": S.n_kv, "head_dim": S.head_dim,
                 "torch": torch.__version__, "transformers": transformers.__version__}
         out.write(json.dumps(meta) + "\n"); out.flush()
@@ -159,7 +161,7 @@ def main():
             res = [None] * len(its)
             for idxs in (long_i, short_i):
                 if idxs:
-                    for n, r in zip(idxs, Rv.score(cache, start, [its[n] for n in idxs], vis)):
+                    for n, r in zip(idxs, Rv.score(cache, start, [its[n] for n in idxs], vis, fold_case=True)):
                         res[n] = r
             row = {"i": i, "cond": cond, "sev": sev, "P": P, "fid": None if fid is None else round(fid, 5)}
             row["pay"] = [dict(slim(r), k=k) for r, k in zip(res, kds) if k in ("code", "status", "reverse")]
@@ -176,7 +178,7 @@ def main():
             for _, q, a in m2.payload:
                 _, suf = M.render(tok, m2.notes, q)
                 it2.append((M.encode(tok, suf), M.encode(tok, a)))
-            res = Rv.score(c2, len(p2), it2)
+            res = Rv.score(c2, len(p2), it2, fold_case=True)
             row = {"i": i, "cond": "clean_nocanary", "sev": 0, "P": len(p2), "fid": None,
                    "pay": [dict(slim(r), k=k) for r, (k, _, _) in zip(res, m2.payload)], "canary": [], "donor": []}
             out.write(json.dumps(row) + "\n")
@@ -196,9 +198,9 @@ def main():
             sync(S.device); b = time.perf_counter()
             chat = [M.probe_item(tok, msg.notes, pr) for pr in msg.probes if pr[2] == "chat"]
             cloze = [M.probe_item(tok, msg.notes, pr) for pr in msg.probes if pr[2] == "cloze"]
-            Rv.score(clean, len(p), chat)
+            Rv.score(clean, len(p), chat, fold_case=True)
             sync(S.device); c = time.perf_counter()
-            Rv.score(clean, len(p), cloze)
+            Rv.score(clean, len(p), cloze, fold_case=True)
             sync(S.device); d = time.perf_counter()
             pay = []
             for _, q, ans in msg.payload:
@@ -211,7 +213,7 @@ def main():
             rows.append({"prefill_s": b - a, "check_chat_s": c - b, "check_cloze_s": d - c, "one_answer_s": e - d,
                          "chat_tokens": sum(len(x) + len(y) for x, y in chat), "cloze_tokens": sum(len(x) + len(y) for x, y in cloze), "P": len(p), "P_nocanary": len(M.encode(tok, pre2)),
                          "bytes16": cache_bytes(clean, 16), "text_bytes": len(msg.notes.encode())})
-        rows = rows[2:]  # drop warm-up
+        rows = rows[2:] or rows  # drop warm-up (kept when a test run has only one or two messages)
         avg = {k: sum(r[k] for r in rows) / len(rows) for k in rows[0]}
         out.write(json.dumps({"i": -1, "cond": "timing", "sev": 0, **avg}) + "\n")
     out.close()

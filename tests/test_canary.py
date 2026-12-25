@@ -7,20 +7,24 @@ class FakeTok:
     def encode(self, s, add_special_tokens=False):
         return [ord(c) for c in s]
 
+    def decode(self, ids):
+        return "".join(map(chr, ids))
+
 
 class FakeEngine:
     """Answers correctly unless the probe's kind is listed as broken."""
     tok = FakeTok()
 
-    def __init__(self, broken=()):
-        self.broken = broken
+    def __init__(self, broken=(), capitalises=()):
+        self.broken, self.capitalises = broken, capitalises
 
-    def score(self, cache, start_pos, items, visible=None):
+    def score(self, cache, start_pos, items, visible=None, fold_case=False):
         out = []
         for prompt, _ in items:
             text = "".join(map(chr, prompt))
             bad = any(word in text for word in self.broken)
-            out.append({"ok": not bad, "lp": -9.0 if bad else -0.01})
+            cap = any(word in text for word in self.capitalises)      # says "Red" where the known answer is "red"
+            out.append({"ok": not bad and not cap, "okc": not bad, "lp": -9.0 if bad else -0.01})
         return out
 
 
@@ -47,6 +51,24 @@ def test_check_passes_and_fails():
     assert not bad.passed and bad.n_pass == 6 and bad.by_kind["status"] == 0.0 and bad.by_kind["code"] == 1.0
     assert check(FakeEngine(broken=("status of",)), None, 0, CANS, ask, min_pass=6).passed
     assert "FAIL" in str(bad) and "PASS" in str(good)
+
+
+def test_check_ignores_capital_letters_unless_told_not_to():
+    ask = lambda q: [ord(c) for c in q]
+    shouty = FakeEngine(capitalises=("status of",))                  # a model that answers "Red" for "red"
+    assert check(shouty, None, 0, CANS, ask).n_pass == 9
+    strict = check(shouty, None, 0, CANS, ask, fold_case=False)
+    assert strict.n_pass == 6 and not strict.passed
+    # a real miss stays a miss
+    assert check(FakeEngine(broken=("status of",)), None, 0, CANS, ask).n_pass == 6
+
+
+def test_case_forms():
+    from handoff_canary import case_forms
+    assert case_forms("amber") == ["AMBER", "Amber"]
+    assert case_forms(" amber") == [" AMBER", " Amber"]            # a fill-in answer keeps its leading space
+    assert case_forms("K7M2") == ["k7m2", "K7m2"]
+    assert "Varnix" not in case_forms("Varnix") and "varnix" in case_forms("Varnix")
 
 
 def test_calibration_uses_clean_handoffs_only():

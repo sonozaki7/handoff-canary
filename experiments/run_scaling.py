@@ -31,14 +31,17 @@ def main():
     ap.add_argument("--n", type=int, default=16)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--append", action="store_true", help="add these sizes to an existing result file")
     args = ap.parse_args()
     E = load(args.model, quant=args.quant or None)
     tok = E.tok
-    out = open(args.out, "w")
+    fresh = not (args.append and os.path.exists(args.out) and os.path.getsize(args.out))
+    out = open(args.out, "w" if fresh else "a")
     import transformers
-    out.write(json.dumps({"meta": True, "model": args.model, "quant": args.quant, "n": args.n, "seed": args.seed,
-                          "device": str(E.device), "layers": E.n_layers, "kv_heads": E.n_kv, "head_dim": E.head_dim,
-                          "torch": torch.__version__, "transformers": transformers.__version__}) + "\n")
+    if fresh:
+        out.write(json.dumps({"meta": True, "model": args.model, "quant": args.quant, "n": args.n, "seed": args.seed, "fold_case": True,
+                              "device": str(E.device), "layers": E.n_layers, "kv_heads": E.n_kv, "head_dim": E.head_dim,
+                              "torch": torch.__version__, "transformers": transformers.__version__}) + "\n")
     oom = getattr(torch, "OutOfMemoryError", RuntimeError)
 
     def items(msg):
@@ -55,9 +58,9 @@ def main():
         sync(E.device); t0 = time.perf_counter()
         clean = E.prefill(p)
         sync(E.device); t1 = time.perf_counter()
-        E.score(clean, len(p), chat)
+        E.score(clean, len(p), chat, fold_case=True)
         sync(E.device); t2 = time.perf_counter()
-        E.score(clean, len(p), cloze)
+        E.score(clean, len(p), cloze, fold_case=True)
         sync(E.device); t3 = time.perf_counter()
         E.score(clean, len(p), pay[:1])
         sync(E.device); t4 = time.perf_counter()
@@ -75,11 +78,13 @@ def main():
                  "trunc_tail10": lambda: (C.truncate_tail(clean, 0.1), len(p))}
         for cond, build in conds.items():
             cache, start = build()
-            r = E.score(cache, start, pay) + E.score(cache, start, chat)
-            rc = E.score(cache, start, cloze)
+            r = E.score(cache, start, pay, fold_case=True) + E.score(cache, start, chat, fold_case=True)
+            rc = E.score(cache, start, cloze, fold_case=True)
             del cache
+            # pay/chat/cloze: exact match.  payc/chatc/clozec: also right in another capitalisation ("Amber" for "amber")
             row = {"size": size, "i": i, "cond": cond, "P": len(p), "pay": [int(x["ok"]) for x in r[:6]],
-                   "chat": sum(x["ok"] for x in r[6:]), "cloze": sum(x["ok"] for x in rc)}
+                   "chat": sum(x["ok"] for x in r[6:]), "cloze": sum(x["ok"] for x in rc),
+                   "payc": [int(x["okc"]) for x in r[:6]], "chatc": sum(x["okc"] for x in r[6:]), "clozec": sum(x["okc"] for x in rc)}
             if cond == "clean":
                 row.update({"t_read": t1 - t0, "t_chat": t2 - t1, "t_cloze": t3 - t2, "t_answer": t4 - t3,
                             "chat_tokens": sum(len(a) + len(b) for a, b in chat), "cloze_tokens": sum(len(a) + len(b) for a, b in cloze),

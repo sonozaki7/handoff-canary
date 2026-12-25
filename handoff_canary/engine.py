@@ -19,6 +19,18 @@ import torch.nn.functional as F
 Cache = list  # list[tuple[Tensor, Tensor]]
 
 
+def case_forms(answer: str) -> list:
+    """The same answer written with other capital letters: "amber" -> "AMBER", "Amber".
+    Leading spaces are kept, so a fill-in answer such as " amber" works too."""
+    word = answer.lstrip()
+    lead = answer[: len(answer) - len(word)]
+    forms = []
+    for f in (word.lower(), word.upper(), word[:1].upper() + word[1:], word[:1].upper() + word[1:].lower()):
+        if f != word and f not in forms:
+            forms.append(f)
+    return [lead + f for f in forms]
+
+
 class Engine:
     def __init__(self, model, tokenizer):
         self.model = model.eval()
@@ -106,15 +118,41 @@ class Engine:
         _, cache = self.forward(t)
         return cache
 
-    @torch.no_grad()
-    def score(self, cache: Cache | None, start_pos: int, items, visible=None):
+    def score(self, cache: Cache | None, start_pos: int, items, visible=None, fold_case: bool = False):
         """Receiver side: score known continuations after a relayed cache in ONE batched pass.
 
         items: list of (prompt_ids, answer_ids).  For each item the answer is teacher-forced and we
         report whether every answer token is the model's top choice (identical to greedy exact
         match), the log-probability of the answer, the smallest logit margin, and the model's own
         confidence in whatever it would have said first.
+
+        fold_case  larger models like to write a one-word answer with a capital letter ("Amber" for
+                   "amber").  With fold_case the result also carries "okc": true when the answer, or the
+                   same answer in another capitalisation, is exactly what the model would write.  "ok"
+                   stays the strict match.  Only answers that missed are looked at again, in one more
+                   pass, and only in a form that starts with the token the model chose first.
         """
+        out = self._score(cache, start_pos, items, visible)
+        for r in out:
+            r["okc"] = r["ok"]
+        if fold_case:
+            again, owner = [], []
+            for b, ((p, a), r) in enumerate(zip(items, out)):
+                if r["ok"]:
+                    continue
+                for form in case_forms(self.tok.decode(list(a))):
+                    ids = self.tok.encode(form, add_special_tokens=False)
+                    if ids and ids[0] == r["top0"]:
+                        again.append((p, ids))
+                        owner.append(b)
+            if again:
+                for b, r2 in zip(owner, self._score(cache, start_pos, again, visible)):
+                    if r2["ok"]:
+                        out[b]["okc"] = True
+        return out
+
+    @torch.no_grad()
+    def _score(self, cache: Cache | None, start_pos: int, items, visible=None):
         B = len(items)
         if any(len(p) < 1 or len(a) < 1 for p, a in items):
             raise ValueError("every item needs a non-empty prompt and a non-empty answer")

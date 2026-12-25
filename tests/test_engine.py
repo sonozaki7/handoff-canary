@@ -67,6 +67,7 @@ def test_score_agrees_with_greedy(eng):
     # batching with items of different length gives the same verdicts
     both = eng.score(cache, 10, [(prompt, said), (prompt[:3], said[:2]), (prompt, wrong)])
     assert both[0]["ok"] and not both[2]["ok"]
+    assert both[0]["okc"] and not both[2]["okc"]        # without fold_case, okc is the strict verdict too
 
 
 def test_channel_shapes(eng):

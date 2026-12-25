@@ -91,7 +91,7 @@ def calibrate_min_pass(clean_pass_counts: Sequence[int], n: int, target: float =
 
 
 def check(engine, cache, start_pos: int, canaries: Sequence[Canary], ask: Callable[[str], list],
-          min_pass: int | None = None, visible=None) -> CheckResult:
+          min_pass: int | None = None, visible=None, fold_case: bool = True) -> CheckResult:
     """Run the known-answer check on a relayed cache.
 
     engine     the RECEIVER (handoff_canary.Engine); the check tests this model, not the sender
@@ -101,12 +101,16 @@ def check(engine, cache, start_pos: int, canaries: Sequence[Canary], ask: Callab
                question will be built (same template, same wording style).  This matters: a
                shorter probe in another style passes on caches that cannot answer real questions.
     min_pass   how many probes must be right; default: all but one
-    All probes are scored in one batched forward pass.
+    fold_case  count an answer as right when it differs from the known answer only in capital letters
+               ("Amber" for "amber"), which is how larger models tend to write one-word answers
+    All probes are scored in one batched forward pass (plus one more, for the answers that missed, when
+    fold_case is on).
     """
     probes = [(c, p) for c in canaries for p in c.probes]
     enc = lambda s: engine.tok.encode(s, add_special_tokens=False)
-    scores = engine.score(cache, start_pos, [(ask(p.question), enc(p.answer)) for _, p in probes], visible)
-    details = [{"canary": c.name, "kind": p.kind, "ok": s["ok"], "logprob": s["lp"]} for (c, p), s in zip(probes, scores)]
+    scores = engine.score(cache, start_pos, [(ask(p.question), enc(p.answer)) for _, p in probes], visible, fold_case=fold_case)
+    details = [{"canary": c.name, "kind": p.kind, "ok": s.get("okc", s["ok"]) if fold_case else s["ok"], "logprob": s["lp"]}
+               for (c, p), s in zip(probes, scores)]
     kinds = {}
     for d in details:
         kinds.setdefault(d["kind"], []).append(d["ok"])

@@ -39,5 +39,14 @@ r = E.score(cache, len(p), [(s, a)])[0]
 g = E.tok.decode(E.greedy(cache, len(p), s, max_new=8, stop_ids=(E.tok.eos_token_id, E.tok.convert_tokens_to_ids("<|im_end|>"))))
 print("expected", msg.payload[0][2], "| greedy:", repr(g), "| teacher-forced ok:", r["ok"], "| pmax0 %.3f" % r["pmax0"])
 ok = agree > 0.98 and d2 < 0.5 and d3 < 1e-3 and (r["ok"] == (g.strip() == msg.payload[0][2]))
+# how does this model write a one-word answer?  (larger models tend to say "Amber" where the notes say "amber")
+stop = (E.tok.eos_token_id, E.tok.convert_tokens_to_ids("<|im_end|>"))
+for kind, q, ans in msg.payload:
+    if kind != "status":
+        continue
+    sq = M.encode(E.tok, M.render(E.tok, msg.notes, q)[1])
+    rs = E.score(cache, len(p), [(sq, M.encode(E.tok, ans))], fold_case=True)[0]
+    said = E.tok.decode(E.greedy(cache, len(p), sq, max_new=8, stop_ids=stop))
+    print("status question: expected", repr(ans), "| greedy:", repr(said), "| exact match:", rs["ok"], "| ignoring capitals:", rs["okc"])
 print("PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)
