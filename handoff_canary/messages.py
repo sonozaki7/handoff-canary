@@ -115,6 +115,8 @@ MANY_UNITS = [a + b for a in _A for b in _B]          # 256 invented names for l
 
 def make_long(idx: int, n_units: int, seed: int = 2026, style: str = "list", canaries: bool = True) -> Message:
     """Longer notes: `n_units` records drawn from 256 invented names, still three canaries."""
+    if not 1 <= n_units <= len(MANY_UNITS):
+        raise ValueError(f"notes can hold 1 to {len(MANY_UNITS)} records, not {n_units}")
     rng = random.Random(f"{seed}:long:{n_units}:{idx}")
     return _build(rng, random.Random(f"{seed}:long:{n_units}:{idx}:wording"), idx, rng.sample(MANY_UNITS, n_units), style, canaries)
 

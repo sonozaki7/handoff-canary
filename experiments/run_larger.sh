@@ -63,10 +63,10 @@ scaling $Q-7B-Instruct  scaling_7b.jsonl  12,48,96,192 4bit
 scaling $Q-3B-Instruct  scaling_3b.jsonl  12,48,96,192
 tell "SCALING DONE"
 
-# 3. the longest notes that still fit on the card (a size that runs out of memory is skipped)
-scaling $Q-14B-Instruct scaling_14b.jsonl 384 4bit append
-scaling $Q-7B-Instruct  scaling_7b.jsonl  384 4bit append
-scaling $Q-3B-Instruct  scaling_3b.jsonl  384 "" append
+# 3. the longest notes the list of invented names allows (256 records; a size that runs out of memory is skipped)
+scaling $Q-14B-Instruct scaling_14b.jsonl 256 4bit append
+scaling $Q-7B-Instruct  scaling_7b.jsonl  256 4bit append
+scaling $Q-3B-Instruct  scaling_3b.jsonl  256 "" append
 
 say "all runs finished"
 tell "ALL DONE"

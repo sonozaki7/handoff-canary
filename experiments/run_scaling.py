@@ -27,7 +27,7 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--quant", default="", choices=["", "4bit"],
                     help="4bit: load the weights in 4 bits (bitsandbytes, CUDA only) so a larger model fits")
-    ap.add_argument("--sizes", default="12,48,96,192")
+    ap.add_argument("--sizes", default="12,48,96,192", help="records per note, at most 256")
     ap.add_argument("--n", type=int, default=16)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--out", required=True)
