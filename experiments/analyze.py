@@ -479,7 +479,7 @@ def main():
     os.makedirs(FIGS, exist_ok=True)
     runs = {}
     for p in sorted(glob.glob(os.path.join(RES, "*.jsonl"))):
-        if os.path.basename(p) == "scaling.jsonl":
+        if os.path.basename(p).startswith("scaling"):
             continue
         r = Run(p)
         if r.N >= 6:
@@ -497,6 +497,9 @@ def main():
         if name != "qwen15_full":
             summary["others"][name] = analyse_small(r, S["rules"]["k_chat"])
     summary["scaling"] = analyse_scaling(os.path.join(RES, "scaling.jsonl"), S["rules"]["k_chat"])
+    # the same measurement on larger models (experiments/run_larger.sh), one file per model: scaling_<tag>.jsonl
+    summary["scaling_larger"] = {os.path.basename(p)[len("scaling_"):-len(".jsonl")]: analyse_scaling(p, S["rules"]["k_chat"])
+                                 for p in sorted(glob.glob(os.path.join(RES, "scaling_*.jsonl")))}
     with open(os.path.join(RES, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1)
 

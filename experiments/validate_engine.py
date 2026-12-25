@@ -9,7 +9,8 @@ from handoff_canary import messages as M
 
 name = sys.argv[1] if len(sys.argv) > 1 else "Qwen/Qwen2.5-0.5B-Instruct"
 dtype = sys.argv[2] if len(sys.argv) > 2 else "float16"
-E = load(name, dtype=dtype)
+quant = sys.argv[3] if len(sys.argv) > 3 else None   # "4bit" on a CUDA GPU
+E = load(name, dtype=dtype, quant=quant)
 msg = M.make(0)
 pre, suf = M.render(E.tok, msg.notes, msg.payload[0][1])
 p, s = M.encode(E.tok, pre), M.encode(E.tok, suf)
@@ -20,7 +21,7 @@ hid, _ = E.forward(ids)
 mine = E.head(hid)[0].float()
 d1 = (ref - mine).abs().max().item()
 agree = (ref.argmax(-1) == mine.argmax(-1)).float().mean().item()
-print(f"{name} [{dtype}] tokens={ids.shape[1]} layers={E.n_layers} kv_heads={E.n_kv} head_dim={E.head_dim}")
+print(f"{name} [{dtype}{', ' + quant + ' weights' if quant else ''}] tokens={ids.shape[1]} layers={E.n_layers} kv_heads={E.n_kv} head_dim={E.head_dim}")
 print(f"engine vs framework: max |logit diff| = {d1:.4f}, top-1 agreement = {agree:.4f}")
 
 cache = E.prefill(p)

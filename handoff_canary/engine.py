@@ -39,8 +39,8 @@ class Engine:
         else:
             theta = getattr(cfg, "rope_theta", None) or (getattr(cfg, "rope_parameters", None) or {}).get("rope_theta") or 10000.0
             self.inv_freq = 1.0 / (float(theta) ** (torch.arange(0, self.head_dim, 2, dtype=torch.float32) / self.head_dim))
-        self.device = next(model.parameters()).device
-        self.dtype = next(model.parameters()).dtype
+        self.device = self.embed.weight.device
+        self.dtype = self.embed.weight.dtype
         self.pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0
 
     # ------------------------------------------------------------------ core
@@ -179,15 +179,34 @@ def cache_bytes(cache: Cache, bits: int = 16) -> int:
     return n * bits // 8
 
 
-def load(name: str, device: str | None = None, dtype: str = "float16"):
+def load(name: str, device: str | None = None, dtype: str = "float16", quant: str | None = None):
+    """Load a model and wrap it in an Engine.
+
+    quant="4bit" loads the weights in 4 bits (bitsandbytes NF4, needs a CUDA GPU).  This is how a
+    7- or 14-billion-parameter model fits on a 16 GB card.  Sender and receiver then share the
+    same 4-bit weights; the cache itself stays in `dtype`.
+    """
+    import os
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    if device is None:
-        device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
-    import os
     root = os.environ.get("HANDOFF_CANARY_MODELS")  # optional folder of already-downloaded models
     src = os.path.join(root, name) if root and os.path.isdir(os.path.join(root, name)) else name
     tok = AutoTokenizer.from_pretrained(src)
-    model = AutoModelForCausalLM.from_pretrained(src, dtype=getattr(torch, dtype))
-    model.to(device)
+    kw = {}
+    if quant == "4bit":
+        from transformers import BitsAndBytesConfig
+
+        kw = {"quantization_config": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                         bnb_4bit_compute_dtype=getattr(torch, dtype)),
+              "device_map": {"": 0}}
+    elif quant:
+        raise ValueError(f"unknown quant {quant!r}; use '4bit' or leave it empty")
+    try:
+        model = AutoModelForCausalLM.from_pretrained(src, dtype=getattr(torch, dtype), **kw)
+    except TypeError:  # older transformers call the argument torch_dtype
+        model = AutoModelForCausalLM.from_pretrained(src, torch_dtype=getattr(torch, dtype), **kw)
+    if not kw:
+        if device is None:
+            device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+        model.to(device)
     return Engine(model, tok)

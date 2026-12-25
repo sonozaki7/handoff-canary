@@ -57,15 +57,17 @@ def main():
     ap.add_argument("--style", default="list", choices=["list", "prose"])
     ap.add_argument("--conds", default="full", choices=sorted(CONDS))
     ap.add_argument("--dtype", default="float16")
+    ap.add_argument("--quant", default="", choices=["", "4bit"],
+                    help="4bit: load the weights in 4 bits (bitsandbytes, CUDA only) so a larger model fits")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    S = load(args.sender, dtype=args.dtype)
+    S = load(args.sender, dtype=args.dtype, quant=args.quant or None)
     same = args.receiver in (None, args.sender) and not args.wbits
     if same:
         Rv = S
     else:
-        Rv = load(args.receiver or args.sender, dtype=args.dtype)
+        Rv = load(args.receiver or args.sender, dtype=args.dtype, quant=args.quant or None)
         if args.wbits:
             C.quantize_weights_(Rv.model, args.wbits)
     tok = S.tok
@@ -86,7 +88,7 @@ def main():
     if not done:
         import transformers
         meta = {"meta": True, "sender": args.sender, "receiver": args.receiver or args.sender, "wbits": args.wbits,
-                "n": args.n, "seed": args.seed, "style": args.style, "dtype": args.dtype, "device": str(S.device),
+                "n": args.n, "seed": args.seed, "style": args.style, "dtype": args.dtype, "quant": args.quant, "device": str(S.device),
                 "layers": L, "kv_heads": S.n_kv, "head_dim": S.head_dim,
                 "torch": torch.__version__, "transformers": transformers.__version__}
         out.write(json.dumps(meta) + "\n"); out.flush()
